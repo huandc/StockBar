@@ -77,6 +77,12 @@ struct ContentView: View {
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
+
+            if model.isShowingCachedQuote {
+                Text(model.tr("显示的是上次保存的行情,正在刷新…"))
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
         } else {
             ProgressView()
                 .controlSize(.small)

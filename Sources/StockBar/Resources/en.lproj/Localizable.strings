@@ -109,3 +109,6 @@
 "点一下展开面板,再点一下收起" = "Click to toggle the panel";
 "点一下立刻拉一次行情,面板需要右键打开" = "Click to fetch quotes now; right-click opens the panel";
 "点一下切到自选里的下一只;未开启轮显时等价于立即刷新" = "Click to switch to the next symbol; falls back to refreshing when rotation is off";
+
+/* Panel: placeholder while showing the cached quote */
+"显示的是上次保存的行情,正在刷新…" = "Showing the last saved quote while refreshing…";

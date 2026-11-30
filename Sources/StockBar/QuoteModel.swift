@@ -17,6 +17,8 @@ final class QuoteModel: ObservableObject {
     @Published private(set) var nextRefreshAt: Date?
     /// 当前股票所属市场是否处于开盘时间(用于「仅交易时段自动刷新」)
     @Published private(set) var marketOpen = true
+    /// 面板里显示的是上次保存的行情(冷启动或断网,还没拿到新数据)
+    @Published private(set) var isShowingCachedQuote = false
 
     // MARK: 设置(自动持久化到 UserDefaults)
 
@@ -25,6 +27,7 @@ final class QuoteModel: ObservableObject {
             UserDefaults.standard.set(symbol, forKey: "symbol")
             recordHistory(symbol)
             restartTimer()
+            seedFromCache(for: symbol)
             Task { await refresh() }
         }
     }
@@ -386,6 +389,9 @@ final class QuoteModel: ObservableObject {
     /// 轮显时各符号的最近行情(避免每次切换都等一次网络请求)
     @Published private(set) var watchQuotes: [String: Quote] = [:]
 
+    /// 本地行情缓存:冷启动、断网时先用上次价格占位
+    private var quoteCache = QuoteCache()
+
     /// 实际参与轮显的符号;为空表示沿用单符号模式
     var rotationSymbols: [String] {
         WatchlistRotation.rotationSymbols(watchlist: watchlist, enabled: rotationEnabled)
@@ -450,6 +456,12 @@ final class QuoteModel: ObservableObject {
         upColor = RGBColor.decode(defaults.data(forKey: "upColorRGB") ?? Data())?.color ?? ColorPreset.defaultUp
         downColor = RGBColor.decode(defaults.data(forKey: "downColorRGB") ?? Data())?.color ?? ColorPreset.defaultDown
         flatColor = RGBColor.decode(defaults.data(forKey: "flatColorRGB") ?? Data())?.color ?? ColorPreset.defaultFlat
+        if let data = defaults.data(forKey: "quoteCache"),
+            let saved = try? JSONDecoder().decode(QuoteCache.self, from: data)
+        {
+            quoteCache = saved.sanitized()
+        }
+        seedFromCache(for: symbol)
         restartTimer()
         restartRotationTimer()
     }
@@ -537,6 +549,44 @@ final class QuoteModel: ObservableObject {
         trends[symbol] ?? PriceTrend()
     }
 
+    /// 用本地缓存先把界面填上;轮显模式下顺带填好各符号的缓存
+    private func seedFromCache(for symbol: String) {
+        let list = rotationSymbols
+        var seeded = false
+        if list.count > 1 {
+            for item in list {
+                guard let cached = quoteCache.cached(for: item) else { continue }
+                watchQuotes[item] = cached.quote
+            }
+            let shown = displayedSymbol
+            if let cached = quoteCache.cached(for: shown) {
+                quote = cached.quote
+                lastUpdated = cached.savedAt
+                seeded = true
+            }
+        } else if let cached = quoteCache.cached(for: symbol) {
+            quote = cached.quote
+            lastUpdated = cached.savedAt
+            seeded = true
+        }
+        guard seeded, let saved = lastUpdated else { return }
+        isShowingCachedQuote = true
+        let age = Int(Date().timeIntervalSince(saved) / 60)
+        QuoteLog.fetch.notice("使用本地缓存行情 ageMinutes=\(age, privacy: .public)")
+    }
+
+    /// 刷新成功后记住这只股票的行情
+    private func remember(_ fetched: Quote) {
+        quoteCache.store(fetched)
+        persistCache()
+        isShowingCachedQuote = false
+    }
+
+    private func persistCache() {
+        guard let data = try? JSONEncoder().encode(quoteCache) else { return }
+        UserDefaults.standard.set(data, forKey: "quoteCache")
+    }
+
     /// 用当前已知价格评估所有提醒;触发与回落都写日志便于排查
     private func evaluateAlerts() {
         guard !alerts.isEmpty else { return }
@@ -567,6 +617,7 @@ final class QuoteModel: ObservableObject {
             let fetched = try await fetchWithFallback(trimmed)
             quote = fetched
             recordSample(for: fetched)
+            remember(fetched)
             errorMessage = nil
             lastUpdated = Date()
             consecutiveRefreshFailures = 0
@@ -597,7 +648,9 @@ final class QuoteModel: ObservableObject {
         watchQuotes = cache
         for (symbol, fetched) in cache where failures[symbol] == nil {
             recordSample(for: fetched)
+            quoteCache.store(fetched)
         }
+        if !cache.isEmpty { persistCache() }
         let shown = displayedSymbol
         if let q = cache[shown] {
             quote = q
@@ -605,6 +658,7 @@ final class QuoteModel: ObservableObject {
             lastUpdated = Date()
             consecutiveRefreshFailures = 0
             lastFailureReason = nil
+            isShowingCachedQuote = false
         } else {
             let failure = failures[shown] ?? failures.values.first ?? .noData
             consecutiveRefreshFailures += 1
