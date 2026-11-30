@@ -29,6 +29,7 @@ Data sources: [Yahoo Finance](https://finance.yahoo.com/) by default, or **EastM
 - **Honest failure states**: a warning icon plus "retry at 21:30:05" instead of a silently frozen number
 - **Price alerts**: a bell in the menu bar when a price crosses your up/down threshold; re-arms after the price returns
 - **Session sparkline**: the panel plots the prices this run has seen (memory only — it rebuilds after a restart, since the quote APIs carry no intraday series)
+- **No blank start**: the last fetched quote is cached, so a cold start or dropped network still shows it (labelled as the saved one) until fresh data arrives
 
 What it looks like:
 
