@@ -170,7 +170,10 @@
     `AlertNotifier` 封装 UNUserNotificationCenter,无 bundle identifier 时静默跳过),
     设置页开关「触发时发系统通知」(第一次开启请求权限,被拒回退开关并提示去系统设置),
     `QuoteModel.setAlertNotifications` 与 evaluateAlerts 触发后 `postNotificationIfNeeded`;新增 3 个文案用例
-- [ ] **发布 v1.3.0**:收齐下一批功能后按既有流程发版
+- [x] **发布 v1.3.0**:收齐下一批功能后按既有流程发版
+  - 2026-12-01 完成:从 main(`5c8f5a0`)推 `release/v1.3.0`,首次 run `46651815463` 在 macOS runner
+    排队 15 分钟后被取消(无 runner 分配),`rerun` 后成功;产出 Release `v1.3.0` 与
+    `StockBar-1.3.0-macOS.zip`(424,042 字节,sha256 `5f060803…5b6b`);Cask 版本与 sha256 同步
 
 - [x] 2026-08-14 初版：菜单栏展示、多数据源（Yahoo / 东方财富）、格式与配色可配置
 - [x] 2026-08-21 仅交易时段自动刷新；交易时段可配置
@@ -195,3 +198,4 @@
 - [x] 2026-11-29 发布 v1.2.0:release 分支触发打包与 Release(390,800 字节),Cask 版本与 sha256 同步,git-cliff 生成发布说明
 - [x] 2026-11-30 冷启动先用缓存行情:新增 QuoteCache(按代码缓存报价,24 只上限/7 天过期),启动与换标的时先显示并标注「上次保存」;新增 5 个用例
 - [x] 2026-12-01 价格提醒支持系统通知:提醒触发时可弹本地通知,设置页开关+权限请求,无 bundle 时静默跳过;新增 3 个文案用例
+- [x] 2026-12-01 发布 v1.3.0:release 分支触发打包与 Release(424,042 字节),首次排队被取消后 rerun 成功,Cask 版本与 sha256 同步
