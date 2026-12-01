@@ -165,7 +165,11 @@
     7 天过期,超限按保存时间淘汰;`key()` 去空白并大写),`QuoteModel` 启动与切换标的时 `seedFromCache`
     (轮显模式顺带填 `watchQuotes`),刷新成功 `remember()` 覆盖并清 `isShowingCachedQuote`;
     面板在缓存占位时提示「显示的是上次保存的行情,正在刷新…」;新增 5 个用例(取回、空代码、上限淘汰、过期清理、JSON 往返)
-- [ ] **系统通知提醒**:价格提醒触发时同时发一条本地通知(现在只有菜单栏铃铛,不注意会漏)
+- [x] **系统通知提醒**:价格提醒触发时同时发一条本地通知(现在只有菜单栏铃铛,不注意会漏)
+  - 2026-12-01 完成:`AlertNotifier.swift`(`AlertNotifierContent.message` 纯函数拼文案;
+    `AlertNotifier` 封装 UNUserNotificationCenter,无 bundle identifier 时静默跳过),
+    设置页开关「触发时发系统通知」(第一次开启请求权限,被拒回退开关并提示去系统设置),
+    `QuoteModel.setAlertNotifications` 与 evaluateAlerts 触发后 `postNotificationIfNeeded`;新增 3 个文案用例
 - [ ] **发布 v1.3.0**:收齐下一批功能后按既有流程发版
 
 - [x] 2026-08-14 初版：菜单栏展示、多数据源（Yahoo / 东方财富）、格式与配色可配置
@@ -190,3 +194,4 @@
 - [x] 2026-11-27 菜单栏点击行为可配置:改用自建 NSStatusItem + NSPopover,左键行为可选(弹面板/刷新/切符号),右键始终开面板;新增点击行为用例
 - [x] 2026-11-29 发布 v1.2.0:release 分支触发打包与 Release(390,800 字节),Cask 版本与 sha256 同步,git-cliff 生成发布说明
 - [x] 2026-11-30 冷启动先用缓存行情:新增 QuoteCache(按代码缓存报价,24 只上限/7 天过期),启动与换标的时先显示并标注「上次保存」;新增 5 个用例
+- [x] 2026-12-01 价格提醒支持系统通知:提醒触发时可弹本地通知,设置页开关+权限请求,无 bundle 时静默跳过;新增 3 个文案用例

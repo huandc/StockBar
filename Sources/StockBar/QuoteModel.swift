@@ -20,6 +20,12 @@ final class QuoteModel: ObservableObject {
     /// 面板里显示的是上次保存的行情(冷启动或断网,还没拿到新数据)
     @Published private(set) var isShowingCachedQuote = false
 
+    /// 价格提醒触发时是否发系统通知
+    @Published private(set) var alertNotifications = false
+
+    /// 用户拒绝过通知权限(设置页据此提示去系统设置)
+    @Published private(set) var notificationsDenied = false
+
     // MARK: 设置(自动持久化到 UserDefaults)
 
     @Published var symbol: String {
@@ -462,6 +468,10 @@ final class QuoteModel: ObservableObject {
             quoteCache = saved.sanitized()
         }
         seedFromCache(for: symbol)
+        alertNotifications = defaults.bool(forKey: "alertNotifications")
+        if alertNotifications {
+            Task { await AlertNotifier.shared.refreshAuthorization() }
+        }
         restartTimer()
         restartRotationTimer()
     }
@@ -537,6 +547,25 @@ final class QuoteModel: ObservableObject {
         alerts.removeAll { $0.id == id }
     }
 
+    /// 打开/关闭提醒通知;打开时请求系统权限,被拒则回退为关闭
+    func setAlertNotifications(_ enabled: Bool) {
+        guard enabled else {
+            alertNotifications = false
+            UserDefaults.standard.set(false, forKey: "alertNotifications")
+            return
+        }
+        alertNotifications = true
+        UserDefaults.standard.set(true, forKey: "alertNotifications")
+        Task { @MainActor in
+            let granted = await AlertNotifier.shared.requestAuthorization()
+            notificationsDenied = !granted
+            if !granted {
+                alertNotifications = false
+                UserDefaults.standard.set(false, forKey: "alertNotifications")
+            }
+        }
+    }
+
     /// 记录一次采样(按代码分桶)
     private func recordSample(for fetched: Quote) {
         var trend = trends[fetched.symbol] ?? PriceTrend()
@@ -600,10 +629,25 @@ final class QuoteModel: ObservableObject {
                 QuoteLog.fetch.notice(
                     "价格提醒触发 \(alert.symbol, privacy: .public) \(alert.direction.rawValue, privacy: .public) \(alert.threshold, privacy: .public)"
                 )
+                postNotificationIfNeeded(for: alert, price: prices[alert.symbol])
             case .rearmed(let alert):
                 QuoteLog.fetch.notice("价格提醒复位 \(alert.symbol, privacy: .public) \(alert.threshold, privacy: .public)")
             }
         }
+    }
+
+    /// 提醒触发后按需发一条系统通知(用户没开开关就什么都不做)
+    private func postNotificationIfNeeded(for alert: PriceAlert, price: Double?) {
+        guard alertNotifications, let price else { return }
+        let cachedName = watchQuotes[alert.symbol]?.name
+        let currentName = quote?.symbol == alert.symbol ? quote?.name : nil
+        let message = AlertNotifierContent.message(
+            for: alert,
+            price: price,
+            displayName: cachedName ?? currentName,
+            localization: localization
+        )
+        AlertNotifier.shared.send(message)
     }
 
     /// 单符号刷新(原有逻辑)

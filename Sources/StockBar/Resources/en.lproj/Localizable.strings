@@ -112,3 +112,9 @@
 
 /* Panel: placeholder while showing the cached quote */
 "显示的是上次保存的行情,正在刷新…" = "Showing the last saved quote while refreshing…";
+
+/* Price alerts: system notifications */
+"触发时发系统通知" = "Send a system notification when triggered";
+"系统通知未授权,可在「系统设置 › 通知」里打开" = "Notifications are not allowed; enable them in System Settings › Notifications";
+"%@ 触发提醒" = "%@ alert triggered";
+"%@ %@ %@,现价 %@" = "%@ %@ %@, now %@";
