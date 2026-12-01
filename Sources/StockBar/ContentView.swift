@@ -214,6 +214,7 @@ struct SettingsView: View {
     @State private var draftAlertSymbol = ""
     @State private var draftAlertDirection: AlertDirection = .above
     @State private var draftAlertThreshold = ""
+    @State private var draftAlertNotifications = false
     /// 「复制诊断信息」按钮的短暂成功提示
     @State private var diagnosticsCopied = false
     /// 设置导入导出的结果提示
@@ -576,6 +577,15 @@ struct SettingsView: View {
                     }
                     .controlSize(.small)
                 }
+                Toggle(model.tr("触发时发系统通知"), isOn: $draftAlertNotifications)
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                    .font(.caption)
+                if model.notificationsDenied {
+                    Text(model.tr("系统通知未授权,可在「系统设置 › 通知」里打开"))
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                }
                 Text(model.tr("价格穿越阈值时触发,回到另一侧后自动恢复"))
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
@@ -719,6 +729,7 @@ struct SettingsView: View {
         draftDownColor = model.downColor
         draftFlatColor = model.flatColor
         draftAppLanguage = model.appLanguage
+        draftAlertNotifications = model.alertNotifications
     }
 
     private func save() {
@@ -760,6 +771,9 @@ struct SettingsView: View {
         model.downColor = draftDownColor
         model.flatColor = draftFlatColor
         model.appLanguage = draftAppLanguage
+        if draftAlertNotifications != model.alertNotifications {
+            model.setAlertNotifications(draftAlertNotifications)
+        }
         onClose()
     }
 

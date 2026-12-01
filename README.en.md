@@ -27,7 +27,7 @@ Data sources: [Yahoo Finance](https://finance.yahoo.com/) by default, or **EastM
 - **Watchlist rotation**: cycle several symbols in the menu bar on an interval, from cached quotes (no extra requests)
 - **Width-aware menu bar**: long names are truncated from the front so the price always survives
 - **Honest failure states**: a warning icon plus "retry at 21:30:05" instead of a silently frozen number
-- **Price alerts**: a bell in the menu bar when a price crosses your up/down threshold; re-arms after the price returns
+- **Price alerts**: a bell in the menu bar when a price crosses your up/down threshold; re-arms after the price returns; optional system notification so you catch it away from the screen
 - **Session sparkline**: the panel plots the prices this run has seen (memory only — it rebuilds after a restart, since the quote APIs carry no intraday series)
 - **No blank start**: the last fetched quote is cached, so a cold start or dropped network still shows it (labelled as the saved one) until fresh data arrives
 
@@ -73,6 +73,7 @@ Click the number in the menu bar to open the panel; ⚙️ in the top-right open
 | Watchlist rotation | Toggle, symbol list, and rotation interval (5 / 10 / 30 / 60 s) |
 | Language | Follow System / 简体中文 / English, applied instantly |
 | Price alerts | Up/down thresholds; the menu bar shows a bell while triggered, re-armed after the price returns |
+| Alert notifications | Post a system notification when an alert triggers; the first toggle asks for permission, denied means System Settings › Notifications |
 | Diagnostics | One click copies version, source status, failure count and current settings to the clipboard |
 | Settings backup | Copy the settings JSON or import it from the clipboard to move between machines; covers watchlist, rotation, alerts and appearance, history excluded |
 | Menu bar click | Open panel / Refresh now / Next symbol; in the latter two modes right-click opens the panel |
