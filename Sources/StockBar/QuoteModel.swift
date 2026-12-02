@@ -528,6 +528,11 @@ final class QuoteModel: ObservableObject {
             await refreshRotation(list)
         }
         evaluateAlerts()
+        if refreshOnlyInSession && !marketOpen {
+            nextRefreshAt = nil
+        } else {
+            restartTimer()
+        }
     }
 
     // MARK: 价格提醒
@@ -716,14 +721,24 @@ final class QuoteModel: ObservableObject {
         )
     }
 
-    /// 定时刷新入口:开启「仅交易时段自动刷新」且休市时跳过(手动刷新不受影响)
+    /// 当前生效的刷新间隔:连续失败时指数退避,成功后回到设定值
+    var effectiveRefreshInterval: TimeInterval {
+        RefreshBackoff.interval(
+            base: TimeInterval(refreshInterval),
+            consecutiveFailures: consecutiveRefreshFailures
+        )
+    }
+
+    /// 定时刷新入口:开启「仅交易时段自动刷新」且休市时跳过(手动刷新不受影响);
+    /// 处于退避窗口内时本次直接跳过,等真正到点再请求
     func timedRefresh() {
         updateMarketState()
         guard !(refreshOnlyInSession && !marketOpen) else {
             nextRefreshAt = nil
             return
         }
-        nextRefreshAt = Date().addingTimeInterval(TimeInterval(max(3, refreshInterval)))
+        if let due = nextRefreshAt, due > Date() { return }
+        nextRefreshAt = Date().addingTimeInterval(effectiveRefreshInterval)
         Task { await refresh() }
     }
 
@@ -798,8 +813,11 @@ final class QuoteModel: ObservableObject {
 
     private func restartTimer() {
         timer?.invalidate()
-        let interval = max(3, refreshInterval)
-        nextRefreshAt = Date().addingTimeInterval(TimeInterval(interval))
+        let interval = RefreshBackoff.interval(
+            base: TimeInterval(refreshInterval),
+            consecutiveFailures: consecutiveRefreshFailures
+        )
+        nextRefreshAt = Date().addingTimeInterval(interval)
         timer = Timer.scheduledTimer(withTimeInterval: TimeInterval(interval), repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.timedRefresh()
