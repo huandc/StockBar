@@ -23,6 +23,9 @@ struct ContentView: View {
     private var mainView: some View {
         VStack(spacing: 12) {
             header
+            if !model.watchlistRows.isEmpty {
+                watchlistSection
+            }
             Divider()
             footer
         }
@@ -37,6 +40,52 @@ struct ContentView: View {
             .buttonStyle(.plain)
             .help(model.tr("设置"))
         }
+    }
+
+    /// 自选列表:轮显开启且多于一只时,面板直接列出各符号行情,点一行切换焦点
+    private var watchlistSection: some View {
+        VStack(spacing: 2) {
+            ForEach(model.watchlistRows) { row in
+                Button {
+                    model.focusRotationSymbol(row.symbol)
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(row.symbol)
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(.secondary)
+                        if let name = row.name, !name.isEmpty {
+                            Text(name)
+                                .font(.caption2)
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 4)
+                        Text(row.priceText)
+                            .font(.caption2.monospaced())
+                        Text(row.changeText)
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(rowColor(row.changePercent))
+                            .frame(width: 62, alignment: .trailing)
+                    }
+                    .padding(.vertical, 2)
+                    .padding(.horizontal, 6)
+                    .background(
+                        row.symbol == model.displayedSymbol
+                            ? Color.secondary.opacity(0.12) : Color.clear
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(model.tr("切换到该代码"))
+            }
+        }
+    }
+
+    private func rowColor(_ percent: Double?) -> Color {
+        guard let percent else { return .secondary }
+        if percent > 0 { return model.upColor }
+        if percent < 0 { return model.downColor }
+        return model.flatColor
     }
 
     // MARK: 行情展示

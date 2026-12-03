@@ -403,6 +403,28 @@ final class QuoteModel: ObservableObject {
         WatchlistRotation.rotationSymbols(watchlist: watchlist, enabled: rotationEnabled)
     }
 
+    /// 面板自选列表的行(轮显关闭或只有一只时为空)
+    var watchlistRows: [WatchlistRow] {
+        let list = rotationSymbols
+        guard list.count > 1 else { return [] }
+        return WatchlistSummary.rows(symbols: list, quotes: watchQuotes)
+    }
+
+    /// 点击自选列表的一行:把轮显焦点切到它,并立即用缓存刷新面板
+    func focusRotationSymbol(_ symbol: String) {
+        let list = rotationSymbols
+        guard list.count > 1,
+            let index = WatchlistSummary.index(of: symbol, in: list)
+        else { return }
+        rotationIndex = index
+        if let cached = watchQuotes[symbol] {
+            quote = cached
+            lastUpdated = Date()
+            isShowingCachedQuote = false
+        }
+        restartRotationTimer()
+    }
+
     /// 菜单栏当前展示的符号
     var displayedSymbol: String {
         let list = rotationSymbols
@@ -484,7 +506,8 @@ final class QuoteModel: ObservableObject {
     /// 仅用于 `DocSnapshots` 渲染文档图片,正常运行时不会调用。
     func seedPreview(
         quote previewQuote: Quote, symbol previewSymbol: String, lastUpdated updated: Date?,
-        nextRefreshAt next: Date? = nil, trend prices: [Double] = []
+        nextRefreshAt next: Date? = nil, trend prices: [Double] = [],
+        watchlist previewWatchlist: [Quote] = []
     ) {
         symbol = previewSymbol
         quote = previewQuote
@@ -496,6 +519,12 @@ final class QuoteModel: ObservableObject {
                 seeded.append(PriceSample(at: Date(timeIntervalSince1970: Double(index) * 10), price: price))
             }
             trends[previewSymbol] = seeded
+        }
+        if !previewWatchlist.isEmpty {
+            watchlist = previewWatchlist.map(\.symbol)
+            rotationEnabled = true
+            rotationIndex = WatchlistSummary.index(of: previewSymbol, in: watchlist) ?? 0
+            watchQuotes = Dictionary(uniqueKeysWithValues: previewWatchlist.map { ($0.symbol, $0) })
         }
         errorMessage = nil
         consecutiveRefreshFailures = 0

@@ -184,7 +184,11 @@
   - 2026-12-02 完成:`RefreshBackoff.interval(base:consecutiveFailures:)` 纯函数(失败 ≥2 次起 2×、4×、8×…
     至多 300 秒,基线至少 3 秒),`QuoteModel.effectiveRefreshInterval` 接入 `restartTimer` 与 `timedRefresh`
     (窗口内直接跳过),每次刷新结束按失败数重排下一次;面板「下次刷新」时间反映真实退避;新增 5 个用例
-- [ ] **面板显示自选列表**:轮显用户在面板里一次看到全部报价,点一行切到该符号
+- [x] **面板显示自选列表**:轮显开启时在面板里列出各符号行情,点一行切换焦点
+  - 2026-12-03 完成:`WatchlistSummary.swift`(`rows(symbols:quotes:)` 纯函数:价格 `%.2f`、涨跌幅 `%+.2f%%`、
+    无行情显示占位符「—」、`index(of:in:)` 给点击切焦用),`QuoteModel.watchlistRows` 与 `focusRotationSymbol`
+    (切 `rotationIndex` 并用缓存立刻更新面板、重置轮显计时),面板在行情区下方渲染可点行(当前项高亮、涨跌着色);
+    `DocSnapshots.seedPreview` 增加 `watchlist:` 参数,文档图里带上三只自选;新增 4 个用例
 - [ ] **发布 v1.4.0**:收齐下一批功能后按既有流程发版
 
 ## 已完成
@@ -214,3 +218,4 @@
 - [x] 2026-12-01 价格提醒支持系统通知:提醒触发时可弹本地通知,设置页开关+权限请求,无 bundle 时静默跳过;新增 3 个文案用例
 - [x] 2026-12-01 发布 v1.3.0:release 分支触发打包与 Release(424,042 字节),首次排队被取消后 rerun 成功,Cask 版本与 sha256 同步
 - [x] 2026-12-02 连续失败后退避:新增 RefreshBackoff(失败 2 次起指数拉长至 5 分钟上限),刷新定时器与「下次刷新」时间按真实间隔重排;新增 5 个用例
+- [x] 2026-12-03 面板自选列表:轮显开启时列出各符号价格与涨跌幅,点一行切焦点(高亮当前项);新增 WatchlistSummary 与 4 个用例
