@@ -59,6 +59,17 @@ enum DocSnapshots {
             trend: [
                 1341.20, 1340.55, 1342.10, 1343.05, 1342.40, 1340.90, 1339.75, 1340.60, 1342.35, 1343.50, 1342.80,
                 1341.99,
+            ],
+            watchlist: [
+                Quote(
+                    symbol: "600519.SS", price: 1341.99, previousClose: 1355.30, currency: "CNY",
+                    marketTime: marketTime, name: "贵州茅台"),
+                Quote(
+                    symbol: "000858.SZ", price: 141.20, previousClose: 139.80, currency: "CNY",
+                    marketTime: marketTime, name: "五粮液"),
+                Quote(
+                    symbol: "00700.HK", price: 398.60, previousClose: 401.20, currency: "HKD",
+                    marketTime: marketTime, name: "腾讯控股"),
             ]
         )
         return model

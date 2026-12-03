@@ -118,3 +118,6 @@
 "系统通知未授权,可在「系统设置 › 通知」里打开" = "Notifications are not allowed; enable them in System Settings › Notifications";
 "%@ 触发提醒" = "%@ alert triggered";
 "%@ %@ %@,现价 %@" = "%@ %@ %@, now %@";
+
+/* Panel: watchlist row action */
+"切换到该代码" = "Switch to this symbol";
