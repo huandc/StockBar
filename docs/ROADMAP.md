@@ -189,7 +189,10 @@
     无行情显示占位符「—」、`index(of:in:)` 给点击切焦用),`QuoteModel.watchlistRows` 与 `focusRotationSymbol`
     (切 `rotationIndex` 并用缓存立刻更新面板、重置轮显计时),面板在行情区下方渲染可点行(当前项高亮、涨跌着色);
     `DocSnapshots.seedPreview` 增加 `watchlist:` 参数,文档图里带上三只自选;新增 4 个用例
-- [ ] **发布 v1.4.0**:收齐下一批功能后按既有流程发版
+- [x] **发布 v1.4.0**:收齐下一批功能后按既有流程发版
+  - 2026-12-04 完成:从 main(`74b41d4`)推 `release/v1.4.0` 触发 `release.yml`,run `47340276904` 首次即 success,
+    产出 Release `v1.4.0` 与 `StockBar-1.4.0-macOS.zip`(440,780 字节,sha256 `0f961319…2120`);
+    Cask 版本与 sha256 同步,Release 说明由 git-cliff 生成(含面板自选列表、退避刷新等)
 
 ## 已完成
 
@@ -219,3 +222,4 @@
 - [x] 2026-12-01 发布 v1.3.0:release 分支触发打包与 Release(424,042 字节),首次排队被取消后 rerun 成功,Cask 版本与 sha256 同步
 - [x] 2026-12-02 连续失败后退避:新增 RefreshBackoff(失败 2 次起指数拉长至 5 分钟上限),刷新定时器与「下次刷新」时间按真实间隔重排;新增 5 个用例
 - [x] 2026-12-03 面板自选列表:轮显开启时列出各符号价格与涨跌幅,点一行切焦点(高亮当前项);新增 WatchlistSummary 与 4 个用例
+- [x] 2026-12-04 发布 v1.4.0:release 分支一次跑通,产出 440,780 字节资产,Cask 版本与 sha256 同步
