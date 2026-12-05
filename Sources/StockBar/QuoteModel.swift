@@ -26,10 +26,16 @@ final class QuoteModel: ObservableObject {
     /// 用户拒绝过通知权限(设置页据此提示去系统设置)
     @Published private(set) var notificationsDenied = false
 
+    /// 数据源连通性自检结果(设置页「测试连接」)
+    @Published private(set) var providerCheckResults: [ProviderCheckResult] = []
+    @Published private(set) var isCheckingProviders = false
+
     // MARK: 设置(自动持久化到 UserDefaults)
 
     @Published var symbol: String {
         didSet {
+            // 文档截图的预览模型只用来渲染,不写 UserDefaults、不发请求
+            guard !isPreviewMode else { return }
             UserDefaults.standard.set(symbol, forKey: "symbol")
             recordHistory(symbol)
             restartTimer()
@@ -439,6 +445,9 @@ final class QuoteModel: ObservableObject {
     private var timer: Timer?
     private var rotationTimer: Timer?
 
+    /// 文档截图用的预览模式:不排定时器、不发请求,保证渲染确定
+    private var isPreviewMode = false
+
     init() {
         let defaults = UserDefaults.standard
         let initialSymbol = defaults.string(forKey: "symbol") ?? "AAPL"
@@ -509,6 +518,11 @@ final class QuoteModel: ObservableObject {
         nextRefreshAt next: Date? = nil, trend prices: [Double] = [],
         watchlist previewWatchlist: [Quote] = []
     ) {
+        isPreviewMode = true
+        timer?.invalidate()
+        timer = nil
+        rotationTimer?.invalidate()
+        rotationTimer = nil
         symbol = previewSymbol
         quote = previewQuote
         lastUpdated = updated
@@ -579,6 +593,39 @@ final class QuoteModel: ObservableObject {
 
     func removeAlert(id: UUID) {
         alerts.removeAll { $0.id == id }
+    }
+
+    /// 逐个探测数据源(用各自的探活代码),结果写进 providerCheckResults
+    func runProviderCheck() async {
+        guard !isCheckingProviders else { return }
+        isCheckingProviders = true
+        var results: [ProviderCheckResult] = []
+        for provider in QuoteProvider.allCases {
+            let start = Date()
+            do {
+                _ = try await provider.provider.fetch(symbol: ProviderCheck.probeSymbol(for: provider))
+                results.append(
+                    ProviderCheckResult(
+                        provider: provider,
+                        succeeded: true,
+                        milliseconds: Int(Date().timeIntervalSince(start) * 1000),
+                        failureReason: nil
+                    )
+                )
+            } catch {
+                let reason = FetchError.map(error).userFacingReason(localization)
+                results.append(
+                    ProviderCheckResult(
+                        provider: provider,
+                        succeeded: false,
+                        milliseconds: Int(Date().timeIntervalSince(start) * 1000),
+                        failureReason: reason
+                    )
+                )
+            }
+        }
+        providerCheckResults = results
+        isCheckingProviders = false
     }
 
     /// 打开/关闭提醒通知;打开时请求系统权限,被拒则回退为关闭
@@ -761,6 +808,7 @@ final class QuoteModel: ObservableObject {
     /// 定时刷新入口:开启「仅交易时段自动刷新」且休市时跳过(手动刷新不受影响);
     /// 处于退避窗口内时本次直接跳过,等真正到点再请求
     func timedRefresh() {
+        guard !isPreviewMode else { return }
         updateMarketState()
         guard !(refreshOnlyInSession && !marketOpen) else {
             nextRefreshAt = nil
@@ -841,6 +889,7 @@ final class QuoteModel: ObservableObject {
     }
 
     private func restartTimer() {
+        guard !isPreviewMode else { return }
         timer?.invalidate()
         let interval = RefreshBackoff.interval(
             base: TimeInterval(refreshInterval),
@@ -875,6 +924,7 @@ final class QuoteModel: ObservableObject {
     }
 
     private func restartRotationTimer() {
+        guard !isPreviewMode else { return }
         rotationTimer?.invalidate()
         rotationTimer = nil
         let list = rotationSymbols

@@ -121,3 +121,9 @@
 
 /* Panel: watchlist row action */
 "切换到该代码" = "Switch to this symbol";
+
+/* Provider connectivity check */
+"测试连接" = "Test connection";
+"正在测试…" = "Testing…";
+"%@ · 正常(%d ms)" = "%@ · OK (%d ms)";
+"%@ · 失败:%@" = "%@ · failed: %@";

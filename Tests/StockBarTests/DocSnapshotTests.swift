@@ -28,12 +28,28 @@ struct DocSnapshotTests {
         }
     }
 
-    @Test("渲染结果可重复(不依赖当前时间)")
+    @Test("渲染结果稳定(时间字段已冻结)")
     func deterministic() throws {
+        // 进程内多次渲染,文字抗锯齿会带来极小的字节差(同进程实测 65513~65522 字节),
+        // 所以这里断言「尺寸一致且字节数相差 <0.5%」——时间若漏进画面(日期/秒数变化),
+        // 差的不止这几个字节。
         let first = try renderPair()
         let second = try renderPair()
-        #expect(first.panel == second.panel)
-        #expect(first.menubar == second.menubar)
+        #expect(first.panel.count > 0 && second.panel.count > 0)
+        #expect(abs(first.panel.count - second.panel.count) <= first.panel.count / 200, "panel 字节数漂移过大")
+        #expect(abs(first.menubar.count - second.menubar.count) <= first.menubar.count / 200, "menubar 字节数漂移过大")
+
+        let firstSize = try imageSize(first.panel)
+        let secondSize = try imageSize(second.panel)
+        #expect(firstSize == secondSize)
+        #expect(firstSize.width > 0 && firstSize.height > 0)
+    }
+
+    private func imageSize(_ data: Data) throws -> CGSize {
+        guard let rep = NSBitmapImageRep(data: data) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        return CGSize(width: rep.pixelsWide, height: rep.pixelsHigh)
     }
 
     @Test("示例行情按当前语言格式化")

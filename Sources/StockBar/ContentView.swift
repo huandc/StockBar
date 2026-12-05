@@ -351,6 +351,25 @@ struct SettingsView: View {
                         .textSelection(.enabled)
                 }
                 .help(model.tr("数据源状态：切换原因与时间来自最近一次自动降级"))
+
+                HStack(spacing: 6) {
+                    Button(model.tr("测试连接")) {
+                        Task { await model.runProviderCheck() }
+                    }
+                    .controlSize(.small)
+                    .disabled(model.isCheckingProviders)
+                    if model.isCheckingProviders {
+                        Text(model.tr("正在测试…"))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                ForEach(model.providerCheckResults) { result in
+                    Text(ProviderCheck.describe(result, localization: model.localization))
+                        .font(.caption2)
+                        .foregroundStyle(result.succeeded ? Color.secondary : Color.orange)
+                        .textSelection(.enabled)
+                }
             }
 
             HStack {
