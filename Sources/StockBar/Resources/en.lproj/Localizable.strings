@@ -127,3 +127,6 @@
 "正在测试…" = "Testing…";
 "%@ · 正常(%d ms)" = "%@ · OK (%d ms)";
 "%@ · 失败:%@" = "%@ · failed: %@";
+
+/* Settings: collapsed low-frequency tools */
+"高级工具" = "Advanced tools";
