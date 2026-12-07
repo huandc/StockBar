@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import SwiftUI
 import Testing
 
 @testable import StockBar
@@ -43,6 +44,24 @@ struct DocSnapshotTests {
         let secondSize = try imageSize(second.panel)
         #expect(firstSize == secondSize)
         #expect(firstSize.width > 0 && firstSize.height > 0)
+    }
+
+    @Test("设置页能离屏渲染(折叠分组布局不崩)")
+    func settingsRenders() throws {
+        _ = NSApplication.shared
+        let model = DocSnapshots.sampleModel(language: .zhHans)
+        let view = SettingsView(onClose: {})
+            .environmentObject(model)
+            .background(Color(nsColor: .windowBackgroundColor))
+            .frame(width: 380)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 1
+        guard let image = renderer.cgImage else {
+            Issue.record("设置页渲染失败(可能布局求值出错)")
+            return
+        }
+        #expect(image.width == 380)
+        #expect(image.height > 400)
     }
 
     private func imageSize(_ data: Data) throws -> CGSize {

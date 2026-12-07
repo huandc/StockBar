@@ -266,6 +266,7 @@ struct SettingsView: View {
     @State private var draftAlertNotifications = false
     /// 「复制诊断信息」按钮的短暂成功提示
     @State private var diagnosticsCopied = false
+    @State private var showAdvancedTools = false
     /// 设置导入导出的结果提示
     @State private var transferNote: String?
 
@@ -661,58 +662,74 @@ struct SettingsView: View {
 
             Divider()
 
-            // 反馈问题时用:把版本、数据源状态、连续失败次数与当前设置一次复制走
-            VStack(alignment: .leading, spacing: 6) {
-                Text(model.tr("诊断"))
+            // 诊断与设置备份都比较低频:收进「高级工具」默认折叠,少占滚动距离
+            DisclosureGroup(isExpanded: $showAdvancedTools) {
+                VStack(alignment: .leading, spacing: 10) {
+                    diagnosticsSection
+                    Divider()
+                    backupSection
+                }
+                .padding(.top, 6)
+            } label: {
+                Label(model.tr("高级工具"), systemImage: "wrench.and.screwdriver")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                HStack(spacing: 6) {
-                    Button(model.tr("复制诊断信息")) {
-                        copyDiagnostics()
-                    }
-                    .controlSize(.small)
-                    .help(model.tr("把版本、数据源状态、连续失败次数与当前设置复制到剪贴板,便于贴进 Issue"))
-                    if diagnosticsCopied {
-                        Text(model.tr("已复制到剪贴板"))
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                }
-                Text(model.tr("只含版本、数据源状态与当前设置,不含历史记录与自选列表内容"))
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
             }
+        }
+    }
 
-            Divider()
+    // MARK: 高级工具(诊断 / 设置备份)
 
-            // 备份:换机或多机同步时把设置以 JSON 搬过去
-            VStack(alignment: .leading, spacing: 6) {
-                Text(model.tr("设置备份"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                HStack(spacing: 6) {
-                    Button(model.tr("复制设置 JSON")) {
-                        copySettings()
-                    }
-                    .controlSize(.small)
-                    .help(model.tr("把当前设置复制成 JSON,可粘贴保存到别处"))
-                    Button(model.tr("从剪贴板导入")) {
-                        importSettings()
-                    }
-                    .controlSize(.small)
-                    .help(model.tr("从剪贴板读取设置 JSON 并覆盖当前设置"))
-                    if let note = transferNote {
-                        Text(note)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
+    private var diagnosticsSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(model.tr("诊断"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                Button(model.tr("复制诊断信息")) {
+                    copyDiagnostics()
                 }
-                Text(model.tr("包含自选列表、轮显、提醒与外观;不含历史记录"))
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                .controlSize(.small)
+                .help(model.tr("把版本、数据源状态、连续失败次数与当前设置复制到剪贴板,便于贴进 Issue"))
+                if diagnosticsCopied {
+                    Text(model.tr("已复制到剪贴板"))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
             }
+            Text(model.tr("只含版本、数据源状态与当前设置,不含历史记录与自选列表内容"))
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+    }
+
+    private var backupSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(model.tr("设置备份"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                Button(model.tr("复制设置 JSON")) {
+                    copySettings()
+                }
+                .controlSize(.small)
+                .help(model.tr("把当前设置复制成 JSON,可粘贴保存到别处"))
+                Button(model.tr("从剪贴板导入")) {
+                    importSettings()
+                }
+                .controlSize(.small)
+                .help(model.tr("从剪贴板读取设置 JSON 并覆盖当前设置"))
+                if let note = transferNote {
+                    Text(note)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+            Text(model.tr("包含自选列表、轮显、提醒与外观;不含历史记录"))
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
         }
     }
 

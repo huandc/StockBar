@@ -66,6 +66,7 @@ Click the number in the menu bar to open the panel; ⚙️ in the top-right open
 | Symbol | Type a ticker, or pick a recent one from the clock button |
 | Data source | Yahoo Finance / EastMoney |
 | Test connection | Probes Yahoo / EastMoney one by one and reports latency or the failure reason |
+| Advanced tools | Diagnostics copy and settings backup live here, collapsed by default |
 | Menu bar format | Price, code + price, name + price, or a custom template |
 | Custom name | Alias takes priority; hidden when the format has no name |
 | Colour scheme | International, Chinese convention, or three custom colours |
