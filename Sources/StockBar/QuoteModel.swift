@@ -957,27 +957,13 @@ final class QuoteModel: ObservableObject {
 
     /// 未裁剪的原始文本(按菜单栏格式拼装)
     private var rawMenuBarText: String {
-        let code = displayedSymbol
-        guard let q = quote else { return "\(code) --" }
-        switch menuBarFormat {
-        case .price:
-            return String(format: "%.2f", q.price)
-        case .codePrice:
-            return "\(code) \(String(format: "%.2f", q.price))"
-        case .namePrice:
-            return "\(resolvedName ?? code) \(String(format: "%.2f", q.price))"
-        case .custom:
-            let template = menuBarTemplate.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !template.isEmpty else { return "\(code) \(String(format: "%.2f", q.price))" }
-            return MenuBarTemplate.render(
-                template: template,
-                code: code,
-                name: resolvedName,
-                price: q.price,
-                change: q.change,
-                changePercent: q.changePercent
-            )
-        }
+        MenuBarText.render(
+            format: menuBarFormat,
+            code: displayedSymbol,
+            name: resolvedName,
+            quote: quote,
+            template: menuBarTemplate
+        )
     }
 
     /// 是否处于失败状态(菜单栏显示异常图标)

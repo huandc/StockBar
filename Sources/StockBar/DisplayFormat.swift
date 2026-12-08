@@ -5,6 +5,8 @@ enum MenuBarFormat: String, CaseIterable, Identifiable {
     case price  // 仅价格
     case codePrice  // 代码 + 价格(默认,保持现状)
     case namePrice  // 名称 + 价格
+    case percent  // 仅涨跌幅
+    case arrow  // 仅涨跌箭头
     case custom  // 自定义模板
 
     var id: String { rawValue }
@@ -14,8 +16,53 @@ enum MenuBarFormat: String, CaseIterable, Identifiable {
         case .price: return l10n.text("价格")
         case .codePrice: return l10n.text("代码 + 价格")
         case .namePrice: return l10n.text("名称 + 价格")
+        case .percent: return l10n.text("涨跌幅")
+        case .arrow: return l10n.text("涨跌箭头")
         case .custom: return l10n.text("自定义模板")
         }
+    }
+}
+
+/// 按格式拼装菜单栏文本(纯函数,便于测试)
+enum MenuBarText {
+    static func render(
+        format: MenuBarFormat,
+        code: String,
+        name: String?,
+        quote: Quote?,
+        template: String
+    ) -> String {
+        guard let q = quote else { return code + " --" }
+        switch format {
+        case .price:
+            return String(format: "%.2f", q.price)
+        case .codePrice:
+            return code + " " + String(format: "%.2f", q.price)
+        case .namePrice:
+            return (name ?? code) + " " + String(format: "%.2f", q.price)
+        case .percent:
+            return String(format: "%+.2f%%", q.changePercent)
+        case .arrow:
+            return arrow(q.change)
+        case .custom:
+            let trimmed = template.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return code + " " + String(format: "%.2f", q.price) }
+            return MenuBarTemplate.render(
+                template: trimmed,
+                code: code,
+                name: name,
+                price: q.price,
+                change: q.change,
+                changePercent: q.changePercent
+            )
+        }
+    }
+
+    /// 涨跌箭头:涨 ▲、跌 ▼、平 –
+    static func arrow(_ change: Double) -> String {
+        if change > 0 { return "▲" }
+        if change < 0 { return "▼" }
+        return "–"
     }
 }
 
