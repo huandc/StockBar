@@ -67,7 +67,7 @@ Click the number in the menu bar to open the panel; ⚙️ in the top-right open
 | Data source | Yahoo Finance / EastMoney |
 | Test connection | Probes Yahoo / EastMoney one by one and reports latency or the failure reason |
 | Advanced tools | Diagnostics copy and settings backup live here, collapsed by default |
-| Menu bar format | Price, code + price, name + price, or a custom template |
+| Menu bar format | Price, code + price, name + price, change % (▲ only), direction arrow, or a custom template |
 | Custom name | Alias takes priority; hidden when the format has no name |
 | Colour scheme | International, Chinese convention, or three custom colours |
 | Refresh interval | 5 / 10 / 30 / 60 seconds |

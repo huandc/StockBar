@@ -130,3 +130,7 @@
 
 /* Settings: collapsed low-frequency tools */
 "高级工具" = "Advanced tools";
+
+/* Menu bar formats: change only / arrow only */
+"涨跌幅" = "Change %";
+"涨跌箭头" = "Direction arrow";
