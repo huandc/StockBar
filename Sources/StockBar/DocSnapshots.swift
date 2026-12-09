@@ -70,7 +70,11 @@ enum DocSnapshots {
                 Quote(
                     symbol: "00700.HK", price: 398.60, previousClose: 401.20, currency: "HKD",
                     marketTime: marketTime, name: "腾讯控股"),
-            ]
+            ],
+            trends: [
+                "000858.SZ": [139.80, 140.20, 140.05, 140.60, 141.10, 140.95, 141.20],
+                "00700.HK": [401.20, 400.80, 401.00, 400.10, 399.40, 398.90, 398.60],
+            ],
         )
         return model
     }

@@ -55,6 +55,22 @@ struct WatchlistSummaryTests {
         #expect(rows[0].priceText == "10.00")
     }
 
+    @Test("行内走势点来自价格采样,采样不足时为空")
+    func sparklinePoints() {
+        var trend = PriceTrend()
+        for (index, price) in [100.0, 110.0, 105.0].enumerated() {
+            trend.append(PriceSample(at: Date(timeIntervalSince1970: Double(index)), price: price))
+        }
+        let rows = WatchlistSummary.rows(
+            symbols: ["AAPL", "MSFT"],
+            quotes: ["AAPL": quote("AAPL", 105, 100, name: "Apple")],
+            trends: ["AAPL": trend]
+        )
+        #expect(rows[0].sparkline.count == 3)
+        #expect(rows[0].sparkline.first == CGPoint(x: 0, y: 0))
+        #expect(rows[1].sparkline.isEmpty)
+    }
+
     @Test("按下标查找,未知符号返回 nil")
     func indexLookup() {
         #expect(WatchlistSummary.index(of: "MSFT", in: ["AAPL", "MSFT"]) == 1)
