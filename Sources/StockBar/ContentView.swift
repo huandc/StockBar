@@ -59,6 +59,7 @@ struct ContentView: View {
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 4)
+                        rowSparkline(row)
                         Text(row.priceText)
                             .font(.caption2.monospaced())
                         Text(row.changeText)
@@ -86,6 +87,32 @@ struct ContentView: View {
         if percent > 0 { return model.upColor }
         if percent < 0 { return model.downColor }
         return model.flatColor
+    }
+
+    /// 自选行里的迷你走势;采样不足两个点时留空占位,保持行内对齐
+    @ViewBuilder
+    private func rowSparkline(_ row: WatchlistRow) -> some View {
+        if row.sparkline.count >= 2 {
+            GeometryReader { geo in
+                Path { path in
+                    for (index, point) in row.sparkline.enumerated() {
+                        let position = CGPoint(
+                            x: point.x * geo.size.width,
+                            y: (1 - point.y) * geo.size.height
+                        )
+                        if index == 0 {
+                            path.move(to: position)
+                        } else {
+                            path.addLine(to: position)
+                        }
+                    }
+                }
+                .stroke(rowColor(row.changePercent), lineWidth: 1)
+            }
+            .frame(width: 44, height: 12)
+        } else {
+            Color.clear.frame(width: 44, height: 12)
+        }
     }
 
     // MARK: 行情展示

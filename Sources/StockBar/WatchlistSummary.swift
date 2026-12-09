@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// 面板里自选列表的一行(纯数据,便于测试)
@@ -10,6 +11,8 @@ struct WatchlistRow: Equatable, Identifiable {
     let changeText: String
     /// 涨跌幅百分比;没有行情时为 nil
     let changePercent: Double?
+    /// 行内迷你走势的归一化点(x/y 均为 0…1);采样不足两个点时为空
+    let sparkline: [CGPoint]
 
     var id: String { symbol }
     var isPlaceholder: Bool { changePercent == nil }
@@ -20,7 +23,11 @@ enum WatchlistSummary {
     /// 占位符:轮显列表里还没拉到行情的符号显示它,而不是空着
     static let placeholder = "—"
 
-    static func rows(symbols: [String], quotes: [String: Quote]) -> [WatchlistRow] {
+    static func rows(
+        symbols: [String],
+        quotes: [String: Quote],
+        trends: [String: PriceTrend] = [:]
+    ) -> [WatchlistRow] {
         symbols.map { symbol in
             guard let quote = quotes[symbol] else {
                 return WatchlistRow(
@@ -28,7 +35,8 @@ enum WatchlistSummary {
                     name: nil,
                     priceText: placeholder,
                     changeText: "",
-                    changePercent: nil
+                    changePercent: nil,
+                    sparkline: []
                 )
             }
             let changePercent: Double? = {
@@ -40,7 +48,8 @@ enum WatchlistSummary {
                 name: quote.name,
                 priceText: String(format: "%.2f", quote.price),
                 changeText: changePercent.map { String(format: "%+.2f%%", $0) } ?? "",
-                changePercent: changePercent
+                changePercent: changePercent,
+                sparkline: trends[symbol]?.normalizedPoints() ?? []
             )
         }
     }

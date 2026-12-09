@@ -413,7 +413,7 @@ final class QuoteModel: ObservableObject {
     var watchlistRows: [WatchlistRow] {
         let list = rotationSymbols
         guard list.count > 1 else { return [] }
-        return WatchlistSummary.rows(symbols: list, quotes: watchQuotes)
+        return WatchlistSummary.rows(symbols: list, quotes: watchQuotes, trends: trends)
     }
 
     /// 点击自选列表的一行:把轮显焦点切到它,并立即用缓存刷新面板
@@ -516,7 +516,8 @@ final class QuoteModel: ObservableObject {
     func seedPreview(
         quote previewQuote: Quote, symbol previewSymbol: String, lastUpdated updated: Date?,
         nextRefreshAt next: Date? = nil, trend prices: [Double] = [],
-        watchlist previewWatchlist: [Quote] = []
+        watchlist previewWatchlist: [Quote] = [],
+        trends extraTrends: [String: [Double]] = [:]
     ) {
         isPreviewMode = true
         timer?.invalidate()
@@ -533,6 +534,13 @@ final class QuoteModel: ObservableObject {
                 seeded.append(PriceSample(at: Date(timeIntervalSince1970: Double(index) * 10), price: price))
             }
             trends[previewSymbol] = seeded
+        }
+        for (symbol, prices) in extraTrends {
+            var seeded = PriceTrend()
+            for (index, price) in prices.enumerated() {
+                seeded.append(PriceSample(at: Date(timeIntervalSince1970: Double(index) * 10), price: price))
+            }
+            trends[symbol] = seeded
         }
         if !previewWatchlist.isEmpty {
             watchlist = previewWatchlist.map(\.symbol)
