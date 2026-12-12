@@ -29,6 +29,7 @@ Data sources: [Yahoo Finance](https://finance.yahoo.com/) by default, or **EastM
 - **Honest failure states**: a warning icon plus "retry at 21:30:05" instead of a silently frozen number
 - **Price alerts**: a bell in the menu bar when a price crosses your up/down threshold; re-arms after the price returns; optional system notification so you catch it away from the screen
 - **Session sparkline**: the panel plots the prices this run has seen (memory only — it rebuilds after a restart, since the quote APIs carry no intraday series)
+- **Reorderable watchlist**: right-click a row in the panel to move it up or down; the rotation order follows and the focused symbol stays put
 - **No blank start**: the last fetched quote is cached, so a cold start or dropped network still shows it (labelled as the saved one) until fresh data arrives
 - **Watchlist in the panel**: with rotation on, the panel lists every symbol with its price and change — click a row to focus it; each row carries a tiny session sparkline
 - **Offline backoff**: repeated failures stretch the refresh interval (2×, 4× … up to 5 minutes) and snap back to your setting once a refresh succeeds
