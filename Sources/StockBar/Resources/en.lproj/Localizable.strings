@@ -134,3 +134,7 @@
 /* Menu bar formats: change only / arrow only */
 "涨跌幅" = "Change %";
 "涨跌箭头" = "Direction arrow";
+
+/* Watchlist reordering */
+"上移" = "Move up";
+"下移" = "Move down";
