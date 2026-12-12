@@ -45,7 +45,7 @@ struct ContentView: View {
     /// 自选列表:轮显开启且多于一只时,面板直接列出各符号行情,点一行切换焦点
     private var watchlistSection: some View {
         VStack(spacing: 2) {
-            ForEach(model.watchlistRows) { row in
+            ForEach(Array(model.watchlistRows.enumerated()), id: \.element.id) { index, row in
                 Button {
                     model.focusRotationSymbol(row.symbol)
                 } label: {
@@ -78,6 +78,16 @@ struct ContentView: View {
                 }
                 .buttonStyle(.plain)
                 .help(model.tr("切换到该代码"))
+                .contextMenu {
+                    Button(model.tr("上移")) {
+                        model.moveWatchlistItem(from: index, to: index - 1)
+                    }
+                    .disabled(index == 0)
+                    Button(model.tr("下移")) {
+                        model.moveWatchlistItem(from: index, to: index + 1)
+                    }
+                    .disabled(index == model.watchlistRows.count - 1)
+                }
             }
         }
     }

@@ -431,6 +431,19 @@ final class QuoteModel: ObservableObject {
         restartRotationTimer()
     }
 
+    /// 把自选列表里的一项上移/下移;焦点仍留在原来那只
+    func moveWatchlistItem(from: Int, to: Int) {
+        let list = rotationSymbols
+        guard list.count > 1, list.indices.contains(from), list.indices.contains(to), from != to else {
+            return
+        }
+        let focused = displayedSymbol
+        let reordered = WatchlistRotation.move(in: list, from: from, to: to)
+        watchlist = reordered
+        rotationIndex = WatchlistSummary.index(of: focused, in: reordered) ?? 0
+        restartRotationTimer()
+    }
+
     /// 菜单栏当前展示的符号
     var displayedSymbol: String {
         let list = rotationSymbols

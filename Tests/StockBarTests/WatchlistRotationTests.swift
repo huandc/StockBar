@@ -62,4 +62,25 @@ struct WatchlistRotationTests {
         #expect(WatchlistRotation.clampIndex(1, count: 3) == 1)
         #expect(WatchlistRotation.clampIndex(4, count: 0) == 0)
     }
+
+    @Test("上移一位")
+    func movesItemUp() {
+        let moved = WatchlistRotation.move(in: ["AAPL", "MSFT", "TSLA"], from: 1, to: 0)
+        #expect(moved == ["MSFT", "AAPL", "TSLA"])
+    }
+
+    @Test("下移一位")
+    func movesItemDown() {
+        let moved = WatchlistRotation.move(in: ["AAPL", "MSFT", "TSLA"], from: 0, to: 1)
+        #expect(moved == ["MSFT", "AAPL", "TSLA"])
+    }
+
+    @Test("原地不动或越界时原样返回")
+    func ignoresInvalidMoves() {
+        let list = ["AAPL", "MSFT"]
+        #expect(WatchlistRotation.move(in: list, from: 1, to: 1) == list)
+        #expect(WatchlistRotation.move(in: list, from: -1, to: 0) == list)
+        #expect(WatchlistRotation.move(in: list, from: 0, to: 5) == list)
+        #expect(WatchlistRotation.move(in: [], from: 0, to: 1).isEmpty)
+    }
 }

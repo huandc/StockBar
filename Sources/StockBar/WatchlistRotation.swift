@@ -31,6 +31,17 @@ enum WatchlistRotation {
         return watchlist.count > 1 ? Array(watchlist.prefix(maxSymbols)) : []
     }
 
+    /// 把某个符号在列表里挪到新位置(越界或原地不动时原样返回)
+    static func move(in symbols: [String], from: Int, to: Int) -> [String] {
+        guard symbols.indices.contains(from), symbols.indices.contains(to), from != to else {
+            return symbols
+        }
+        var copy = symbols
+        let item = copy.remove(at: from)
+        copy.insert(item, at: to)
+        return copy
+    }
+
     /// 下一个轮显下标(到达末尾回到开头)
     static func nextIndex(after index: Int, count: Int) -> Int {
         guard count > 0 else { return 0 }
