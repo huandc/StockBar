@@ -138,3 +138,11 @@
 /* Watchlist reordering */
 "上移" = "Move up";
 "下移" = "Move down";
+
+/* Settings: reset to defaults */
+"恢复默认设置" = "Reset to defaults";
+"恢复默认设置?" = "Reset to defaults?";
+"取消" = "Cancel";
+"股票代码、自选列表、轮显、提醒与外观都会还原;历史记录不会动,此操作不可撤销" = "Symbol, watchlist, rotation, alerts and appearance go back to their defaults; history is kept. This cannot be undone.";
+"已恢复 %d 项设置" = "Restored %d settings";
+"把代码、自选、轮显、提醒与外观全部还原到出厂值;历史记录保留" = "Restore symbol, watchlist, rotation, alerts and appearance to factory values; history is kept";

@@ -32,6 +32,9 @@ struct SettingsSnapshot: Codable, Equatable {
     var appLanguage: String = AppLanguage.system.rawValue
     var alerts: [PriceAlert] = []
 
+    /// 全部设置回到出厂值(恢复默认设置用)
+    static var defaults: SettingsSnapshot { SettingsSnapshot() }
+
     init(
         settingsVersion: Int = SettingsSnapshot.currentVersion,
         symbol: String = "AAPL",
