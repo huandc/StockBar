@@ -306,6 +306,8 @@ struct SettingsView: View {
     @State private var showAdvancedTools = false
     /// 设置导入导出的结果提示
     @State private var transferNote: String?
+    /// 恢复默认设置的确认弹窗
+    @State private var showResetConfirm = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -767,6 +769,27 @@ struct SettingsView: View {
             Text(model.tr("包含自选列表、轮显、提醒与外观;不含历史记录"))
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
+
+            HStack(spacing: 6) {
+                Button(model.tr("恢复默认设置")) {
+                    showResetConfirm = true
+                }
+                .controlSize(.small)
+                .help(model.tr("把代码、自选、轮显、提醒与外观全部还原到出厂值;历史记录保留"))
+                Spacer()
+            }
+            .confirmationDialog(
+                model.tr("恢复默认设置?"),
+                isPresented: $showResetConfirm,
+                titleVisibility: .visible
+            ) {
+                Button(model.tr("恢复默认设置"), role: .destructive) {
+                    resetSettings()
+                }
+                Button(model.tr("取消"), role: .cancel) {}
+            } message: {
+                Text(model.tr("股票代码、自选列表、轮显、提醒与外观都会还原;历史记录不会动,此操作不可撤销"))
+            }
         }
     }
 
@@ -776,6 +799,13 @@ struct SettingsView: View {
         pasteboard.clearContents()
         pasteboard.setString(model.exportSettingsText(), forType: .string)
         transferNote = model.tr("设置 JSON 已复制")
+    }
+
+    /// 全部设置回到出厂值(历史记录保留)
+    private func resetSettings() {
+        let changed = model.apply(SettingsSnapshot.defaults)
+        loadDrafts()
+        transferNote = changed == 0 ? model.tr("设置没有变化") : model.trf("已恢复 %d 项设置", changed)
     }
 
     /// 从剪贴板读 JSON 覆盖设置;失败时保留原设置并显示原因

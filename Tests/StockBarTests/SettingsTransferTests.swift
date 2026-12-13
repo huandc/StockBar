@@ -133,4 +133,18 @@ struct SettingsTransferTests {
             Issue.record("错误类型不对:\(error)")
         }
     }
+
+    @Test("出厂默认值本身是合法的")
+    func defaultsAreValid() {
+        let defaults = SettingsSnapshot.defaults
+        #expect(defaults == SettingsSnapshot())
+        #expect(defaults.symbol == "AAPL")
+        #expect(defaults.provider == QuoteProvider.yahoo.rawValue)
+        #expect(defaults.refreshInterval == 10)
+        #expect(defaults.menuBarMaxWidth == MenuBarLayout.defaultMaxWidth)
+        #expect(defaults.watchlist.isEmpty)
+        #expect(defaults.alerts.isEmpty)
+        // 默认值过一遍 sanitized 不应被改动,否则「恢复默认」会得到意料之外的结果
+        #expect(defaults.sanitized() == defaults)
+    }
 }
