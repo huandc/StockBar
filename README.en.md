@@ -83,6 +83,7 @@ Click the number in the menu bar to open the panel; ⚙️ in the top-right open
 | Settings backup | Copy the settings JSON or import it from the clipboard to move between machines; covers watchlist, rotation, alerts and appearance, history excluded |
 | Reset to defaults | In Advanced tools, restore symbol, watchlist, rotation, alerts and appearance; history is kept |
 | Menu bar click | Open panel / Refresh now / Next symbol; in the latter two modes right-click opens the panel |
+| Search settings | Type a keyword at the top of settings to list matching groups and jump there |
 
 Symbol syntax: Shanghai `600519.SS`, Shenzhen `000001.SZ`, Hong Kong `0700.HK`, US tickers as-is (`AAPL`).
 

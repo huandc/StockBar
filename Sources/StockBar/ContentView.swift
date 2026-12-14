@@ -306,6 +306,8 @@ struct SettingsView: View {
     @State private var showAdvancedTools = false
     /// 设置导入导出的结果提示
     @State private var transferNote: String?
+    /// 设置页搜索框内容
+    @State private var searchText = ""
     /// 恢复默认设置的确认弹窗
     @State private var showResetConfirm = false
 
@@ -322,10 +324,57 @@ struct SettingsView: View {
                 Spacer()
             }
             Divider()
-            ScrollView {
-                settings
+            ScrollViewReader { proxy in
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        TextField(model.tr("搜索设置项"), text: $searchText)
+                            .textFieldStyle(.plain)
+                            .font(.caption)
+                        if !searchText.isEmpty {
+                            Button {
+                                searchText = ""
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(.secondary)
+                        }
+                    }
+                    if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        if searchMatches.isEmpty {
+                            Text(model.tr("没有匹配的设置项"))
+                                .font(.caption2)
+                                .foregroundStyle(.tertiary)
+                        } else {
+                            VStack(alignment: .leading, spacing: 2) {
+                                ForEach(searchMatches) { section in
+                                    Button {
+                                        withAnimation { proxy.scrollTo(section.id, anchor: .top) }
+                                    } label: {
+                                        HStack {
+                                            Text(model.tr(section.titleKey))
+                                                .font(.caption)
+                                            Spacer()
+                                            Image(systemName: "arrow.down")
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                    }
+                    ScrollView {
+                        settings
+                    }
+                    .frame(maxHeight: 520)
+                }
             }
-            .frame(maxHeight: 520)
             Divider()
             HStack {
                 Spacer()
@@ -334,6 +383,11 @@ struct SettingsView: View {
             }
         }
         .onAppear(perform: loadDrafts)
+    }
+
+    /// 搜索框命中的设置组
+    private var searchMatches: [SettingsSection] {
+        SettingsSearch.matches(searchText)
     }
 
     // MARK: 设置项(绑定草稿)
@@ -365,7 +419,7 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(model.tr("数据源"))
+                    Text(model.tr("数据源")).id("provider")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Picker(model.tr("数据源"), selection: $draftProvider) {
@@ -413,7 +467,7 @@ struct SettingsView: View {
             }
 
             HStack {
-                Text(model.tr("刷新间隔"))
+                Text(model.tr("刷新间隔")).id("refresh")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Picker(model.tr("刷新间隔"), selection: $draftRefreshInterval) {
@@ -480,7 +534,7 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(model.tr("菜单栏格式"))
+                    Text(model.tr("菜单栏格式")).id("format")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Picker(model.tr("菜单栏格式"), selection: $draftMenuBarFormat) {
@@ -500,7 +554,7 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(model.tr("点击菜单栏图标"))
+                    Text(model.tr("点击菜单栏图标")).id("click")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Picker(model.tr("点击菜单栏图标"), selection: $draftMenuBarClickAction) {
@@ -518,7 +572,7 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
-                    Text(model.tr("菜单栏最大宽度"))
+                    Text(model.tr("菜单栏最大宽度")).id("width")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -548,7 +602,7 @@ struct SettingsView: View {
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Toggle(model.tr("菜单栏轮显自选列表"), isOn: $draftRotationEnabled)
+                Toggle(model.tr("菜单栏轮显自选列表"), isOn: $draftRotationEnabled).id("rotation")
                     .font(.caption)
                 if draftRotationEnabled {
                     TextField(model.tr("自选代码,逗号/换行分隔,如 AAPL, 0700.HK, MSFT"), text: $draftWatchlistText)
@@ -583,7 +637,7 @@ struct SettingsView: View {
             }
 
             HStack {
-                Text(model.tr("界面语言"))
+                Text(model.tr("界面语言")).id("language")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -604,7 +658,7 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(model.tr("配色方案"))
+                    Text(model.tr("配色方案")).id("colors")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Picker(model.tr("配色方案"), selection: $draftColorPreset) {
@@ -629,7 +683,7 @@ struct SettingsView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(model.tr("价格提醒"))
+                Text(model.tr("价格提醒")).id("alerts")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if model.alerts.isEmpty {
@@ -711,6 +765,7 @@ struct SettingsView: View {
                 .padding(.top, 6)
             } label: {
                 Label(model.tr("高级工具"), systemImage: "wrench.and.screwdriver")
+                    .id("advanced")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
