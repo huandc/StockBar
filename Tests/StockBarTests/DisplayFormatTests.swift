@@ -59,8 +59,12 @@ struct DisplayFormatTests {
 
     @Test("菜单栏格式枚举完整且标签非空")
     func menuBarFormats() {
-        #expect(MenuBarFormat.allCases.count == 6)
-        #expect(MenuBarFormat.allCases.map(\.id) == ["price", "codePrice", "namePrice", "percent", "arrow", "custom"])
+        #expect(MenuBarFormat.allCases.count == 7)
+        #expect(
+            MenuBarFormat.allCases.map(\.id)
+                == ["price", "codePrice", "namePrice", "percent", "arrow", "icon", "custom"]
+        )
         #expect(MenuBarFormat.allCases.allSatisfy { !$0.label(.chinese).isEmpty })
+        #expect(MenuBarFormat.icon.label(.english) == "Icon only")
     }
 }

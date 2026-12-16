@@ -57,6 +57,14 @@ struct MenuBarTextTests {
         #expect(render(.custom, template: "   ") == "AAPL 201.23")
     }
 
+    @Test("仅图标格式不占用文字,由视图使用趋势图标")
+    func iconFormat() {
+        #expect(render(.icon).isEmpty)
+        #expect(MenuBarText.iconOnlySymbol == "chart.line.uptrend.xyaxis")
+        let missing = MenuBarText.render(format: .icon, code: "AAPL", name: nil, quote: nil, template: "")
+        #expect(missing.isEmpty)
+    }
+
     @Test("没有行情时显示占位")
     func missingQuote() {
         let text = MenuBarText.render(
