@@ -65,10 +65,17 @@ struct MenuBarLabel: View {
                     .foregroundStyle(Color.orange)
                     .help(model.triggeredAlerts.first?.line(model.localization) ?? "")
             }
-            Text(model.menuBarText)
-                .foregroundStyle(model.menuBarColor)
-                .font(.system(size: 12, weight: .medium, design: .monospaced))
-                .fixedSize()
+            if model.menuBarFormat == .icon {
+                Image(systemName: MenuBarText.iconOnlySymbol)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(model.menuBarColor)
+                    .accessibilityLabel(Text(model.tr("行情趋势图标")))
+            } else {
+                Text(model.menuBarText)
+                    .foregroundStyle(model.menuBarColor)
+                    .font(.system(size: 12, weight: .medium, design: .monospaced))
+                    .fixedSize()
+            }
         }
     }
 }

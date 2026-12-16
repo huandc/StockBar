@@ -7,6 +7,7 @@ enum MenuBarFormat: String, CaseIterable, Identifiable {
     case namePrice  // 名称 + 价格
     case percent  // 仅涨跌幅
     case arrow  // 仅涨跌箭头
+    case icon  // 仅趋势图标
     case custom  // 自定义模板
 
     var id: String { rawValue }
@@ -18,6 +19,7 @@ enum MenuBarFormat: String, CaseIterable, Identifiable {
         case .namePrice: return l10n.text("名称 + 价格")
         case .percent: return l10n.text("涨跌幅")
         case .arrow: return l10n.text("涨跌箭头")
+        case .icon: return l10n.text("仅图标")
         case .custom: return l10n.text("自定义模板")
         }
     }
@@ -25,6 +27,9 @@ enum MenuBarFormat: String, CaseIterable, Identifiable {
 
 /// 按格式拼装菜单栏文本(纯函数,便于测试)
 enum MenuBarText {
+    /// 「仅图标」格式使用的 SF Symbol
+    static let iconOnlySymbol = "chart.line.uptrend.xyaxis"
+
     static func render(
         format: MenuBarFormat,
         code: String,
@@ -32,7 +37,7 @@ enum MenuBarText {
         quote: Quote?,
         template: String
     ) -> String {
-        guard let q = quote else { return code + " --" }
+        guard let q = quote else { return format == .icon ? "" : code + " --" }
         switch format {
         case .price:
             return String(format: "%.2f", q.price)
@@ -44,6 +49,8 @@ enum MenuBarText {
             return String(format: "%+.2f%%", q.changePercent)
         case .arrow:
             return arrow(q.change)
+        case .icon:
+            return ""
         case .custom:
             let trimmed = template.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return code + " " + String(format: "%.2f", q.price) }
