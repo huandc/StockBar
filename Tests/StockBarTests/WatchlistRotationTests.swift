@@ -83,4 +83,15 @@ struct WatchlistRotationTests {
         #expect(WatchlistRotation.move(in: list, from: 0, to: 5) == list)
         #expect(WatchlistRotation.move(in: [], from: 0, to: 1).isEmpty)
     }
+
+    @Test("拖拽按符号定位目标位置")
+    func movesSymbolOntoAnother() {
+        let list = ["AAPL", "MSFT", "TSLA"]
+        #expect(WatchlistRotation.move(symbol: "AAPL", onto: "MSFT", in: list) == ["MSFT", "AAPL", "TSLA"])
+        #expect(WatchlistRotation.move(symbol: "AAPL", onto: "TSLA", in: list) == ["MSFT", "TSLA", "AAPL"])
+        #expect(WatchlistRotation.move(symbol: "TSLA", onto: "AAPL", in: list) == ["TSLA", "AAPL", "MSFT"])
+        #expect(WatchlistRotation.move(symbol: "AAPL", onto: "AAPL", in: list) == list)
+        #expect(WatchlistRotation.move(symbol: "AAPL", onto: "UNKNOWN", in: list) == list)
+        #expect(WatchlistRotation.move(symbol: "UNKNOWN", onto: "AAPL", in: list) == list)
+    }
 }
