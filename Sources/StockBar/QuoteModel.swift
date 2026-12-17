@@ -437,8 +437,19 @@ final class QuoteModel: ObservableObject {
         guard list.count > 1, list.indices.contains(from), list.indices.contains(to), from != to else {
             return
         }
+        applyWatchlistReorder(WatchlistRotation.move(in: list, from: from, to: to))
+    }
+
+    /// 拖拽排序:把一行拖到另一行的位置;同样保持当前焦点
+    func moveWatchlistItem(symbol dragged: String, onto target: String) {
+        let list = rotationSymbols
+        let reordered = WatchlistRotation.move(symbol: dragged, onto: target, in: list)
+        guard reordered != list else { return }
+        applyWatchlistReorder(reordered)
+    }
+
+    private func applyWatchlistReorder(_ reordered: [String]) {
         let focused = displayedSymbol
-        let reordered = WatchlistRotation.move(in: list, from: from, to: to)
         watchlist = reordered
         rotationIndex = WatchlistSummary.index(of: focused, in: reordered) ?? 0
         restartRotationTimer()

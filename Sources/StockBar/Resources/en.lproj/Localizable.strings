@@ -121,6 +121,7 @@
 
 /* Panel: watchlist row action */
 "切换到该代码" = "Switch to this symbol";
+"点击切换,拖动排序;右键上移/下移" = "Click to focus, drag to reorder, or right-click to move up/down";
 
 /* Provider connectivity check */
 "测试连接" = "Test connection";

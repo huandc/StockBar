@@ -77,7 +77,13 @@ struct ContentView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(model.tr("切换到该代码"))
+                .help(model.tr("点击切换,拖动排序;右键上移/下移"))
+                .draggable(row.symbol)
+                .dropDestination(for: String.self) { items, _ in
+                    guard let dragged = items.first else { return false }
+                    model.moveWatchlistItem(symbol: dragged, onto: row.symbol)
+                    return true
+                }
                 .contextMenu {
                     Button(model.tr("上移")) {
                         model.moveWatchlistItem(from: index, to: index - 1)

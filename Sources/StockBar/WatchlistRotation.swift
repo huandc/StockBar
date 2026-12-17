@@ -42,6 +42,15 @@ enum WatchlistRotation {
         return copy
     }
 
+    /// 拖拽排序:按符号定位,把被拖动的一行放到目标行的位置
+    static func move(symbol dragged: String, onto target: String, in symbols: [String]) -> [String] {
+        guard dragged != target,
+            let from = symbols.firstIndex(of: dragged),
+            let to = symbols.firstIndex(of: target)
+        else { return symbols }
+        return move(in: symbols, from: from, to: to)
+    }
+
     /// 下一个轮显下标(到达末尾回到开头)
     static func nextIndex(after index: Int, count: Int) -> Int {
         guard count > 0 else { return 0 }
