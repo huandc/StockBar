@@ -24,6 +24,7 @@ struct SettingsSearchTests {
         #expect(SettingsSearch.matches("EASTMONEY").map(\.id) == ["provider"])
         #expect(SettingsSearch.matches("notification").map(\.id) == ["alerts"])
         #expect(SettingsSearch.matches("backup").map(\.id) == ["advanced"])
+        #expect(SettingsSearch.matches("pause").map(\.id) == ["click"])
     }
 
     @Test("没有命中时返回空")

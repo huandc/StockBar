@@ -45,6 +45,22 @@ struct ContentView: View {
     /// 自选列表:轮显开启且多于一只时,面板直接列出各符号行情,点一行切换焦点
     private var watchlistSection: some View {
         VStack(spacing: 2) {
+            if model.isRotationPaused {
+                HStack(spacing: 4) {
+                    Image(systemName: "pause.fill")
+                        .font(.system(size: 8, weight: .bold))
+                    Text(model.tr("轮显已暂停"))
+                    Spacer(minLength: 4)
+                    Button(model.tr("继续轮显")) {
+                        model.resumeRotation()
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Color.accentColor)
+                }
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 6)
+            }
             ForEach(Array(model.watchlistRows.enumerated()), id: \.element.id) { index, row in
                 Button {
                     model.focusRotationSymbol(row.symbol)

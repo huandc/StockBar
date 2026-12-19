@@ -59,6 +59,13 @@ struct MenuBarLabel: View {
                     .foregroundStyle(model.isFailing ? Color.orange : Color.secondary)
                     .help(model.failureSummary ?? model.tr("当前使用备用数据源"))
             }
+            if model.isRotationPaused {
+                Image(systemName: "pause.fill")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .help(model.tr("轮显已暂停"))
+                    .accessibilityLabel(Text(model.tr("轮显已暂停")))
+            }
             if !model.triggeredAlerts.isEmpty {
                 Image(systemName: "bell.badge.fill")
                     .font(.system(size: 10, weight: .bold))
