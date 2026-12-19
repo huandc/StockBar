@@ -94,4 +94,12 @@ struct WatchlistRotationTests {
         #expect(WatchlistRotation.move(symbol: "AAPL", onto: "UNKNOWN", in: list) == list)
         #expect(WatchlistRotation.move(symbol: "UNKNOWN", onto: "AAPL", in: list) == list)
     }
+
+    @Test("暂停开关只在轮显时切换")
+    func pauseOnlyChangesWhileRotating() {
+        #expect(WatchlistRotation.toggledPause(isPaused: false, isRotating: true))
+        #expect(!WatchlistRotation.toggledPause(isPaused: true, isRotating: true))
+        #expect(!WatchlistRotation.toggledPause(isPaused: false, isRotating: false))
+        #expect(WatchlistRotation.toggledPause(isPaused: true, isRotating: false))
+    }
 }

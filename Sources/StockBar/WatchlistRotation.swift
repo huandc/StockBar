@@ -62,4 +62,9 @@ enum WatchlistRotation {
         guard count > 0 else { return 0 }
         return min(max(index, 0), count - 1)
     }
+
+    /// 「暂停/继续轮显」点击后的暂停状态:未在轮显时保持原状
+    static func toggledPause(isPaused: Bool, isRotating: Bool) -> Bool {
+        isRotating ? !isPaused : isPaused
+    }
 }

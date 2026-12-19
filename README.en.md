@@ -24,7 +24,7 @@ Data sources: [Yahoo Finance](https://finance.yahoo.com/) by default, or **EastM
 - Colour schemes: green-up / red-down, red-up / green-down, or three custom colours
 - US, China A-share and Hong Kong symbols, with a history of recently used codes
 - Auto refresh every 5 / 10 / 30 / 60 seconds, optionally only during market hours
-- **Watchlist rotation**: cycle several symbols in the menu bar on an interval, from cached quotes (no extra requests)
+- **Watchlist rotation**: cycle several symbols in the menu bar on an interval, from cached quotes (no extra requests); the click action can pause/resume rotation, holding the current symbol while quotes keep refreshing
 - **Width-aware menu bar**: long names are truncated from the front so the price always survives
 - **Honest failure states**: a warning icon plus "retry at 21:30:05" instead of a silently frozen number
 - **Price alerts**: a bell in the menu bar when a price crosses your up/down threshold; re-arms after the price returns; optional system notification so you catch it away from the screen
@@ -82,7 +82,7 @@ Click the number in the menu bar to open the panel; ⚙️ in the top-right open
 | Diagnostics | One click copies version, source status, failure count and current settings to the clipboard |
 | Settings backup | Copy the settings JSON or import it from the clipboard to move between machines; covers watchlist, rotation, alerts and appearance, history excluded |
 | Reset to defaults | In Advanced tools, restore symbol, watchlist, rotation, alerts and appearance; history is kept |
-| Menu bar click | Open panel / Refresh now / Next symbol; in the latter two modes right-click opens the panel |
+| Menu bar click | Open panel / Refresh now / Next symbol / Pause or resume rotation; in the latter modes right-click opens the panel |
 | Search settings | Type a keyword at the top of settings to list matching groups and jump there |
 
 Symbol syntax: Shanghai `600519.SS`, Shenzhen `000001.SZ`, Hong Kong `0700.HK`, US tickers as-is (`AAPL`).

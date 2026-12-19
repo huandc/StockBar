@@ -398,6 +398,9 @@ final class QuoteModel: ObservableObject {
     /// 当前轮显到第几个,越界时由 `displayedSymbol` 收敛
     @Published private(set) var rotationIndex = 0
 
+    /// 是否暂停自动轮显(运行期临时状态,不写入设置;刷新照常更新当前符号)
+    @Published private(set) var isRotationPaused = false
+
     /// 轮显时各符号的最近行情(避免每次切换都等一次网络请求)
     @Published private(set) var watchQuotes: [String: Quote] = [:]
 
@@ -464,6 +467,23 @@ final class QuoteModel: ObservableObject {
 
     /// 是否正在轮显(菜单栏出现多个符号时才算)
     var isRotating: Bool { !rotationSymbols.isEmpty }
+
+    /// 暂停或继续自动轮显;未在轮显时等价于立即刷新当前符号
+    func toggleRotationPause() {
+        guard isRotating else {
+            Task { await refresh() }
+            return
+        }
+        isRotationPaused = WatchlistRotation.toggledPause(isPaused: isRotationPaused, isRotating: true)
+        restartRotationTimer()
+    }
+
+    /// 从当前符号继续轮显(面板里的「继续轮显」按钮);不重置轮显下标
+    func resumeRotation() {
+        guard isRotationPaused else { return }
+        isRotationPaused = false
+        restartRotationTimer()
+    }
 
     private static let maxHistoryCount = 10
     private var timer: Timer?
@@ -946,6 +966,12 @@ final class QuoteModel: ObservableObject {
         }
     }
 
+    /// 轮显定时器到点后的自动切换;暂停后即使已排队的一拍也不再推进
+    private func advanceRotationFromTimer() {
+        guard !isRotationPaused else { return }
+        advanceRotation()
+    }
+
     /// 保存自选列表(输入框原文,逗号/分号/换行分隔均可)
     func updateWatchlist(from raw: String) {
         let parsed = WatchlistRotation.normalize(raw)
@@ -960,11 +986,15 @@ final class QuoteModel: ObservableObject {
         rotationTimer?.invalidate()
         rotationTimer = nil
         let list = rotationSymbols
-        guard !list.isEmpty else { return }
+        guard !list.isEmpty else {
+            if isRotationPaused { isRotationPaused = false }
+            return
+        }
+        guard !isRotationPaused else { return }
         let interval = TimeInterval(max(3, rotationInterval))
         rotationTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             Task { @MainActor in
-                self?.advanceRotation()
+                self?.advanceRotationFromTimer()
             }
         }
     }

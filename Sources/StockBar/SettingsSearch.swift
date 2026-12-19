@@ -26,7 +26,10 @@ enum SettingsSearch {
             id: "format", titleKey: "菜单栏格式",
             keywords: ["format", "模板", "template", "箭头", "涨跌幅", "图标", "icon"]
         ),
-        SettingsSection(id: "click", titleKey: "点击菜单栏图标", keywords: ["click", "action", "行为"]),
+        SettingsSection(
+            id: "click", titleKey: "点击菜单栏图标",
+            keywords: ["click", "action", "行为", "暂停", "pause", "轮显", "rotation"]
+        ),
         SettingsSection(id: "width", titleKey: "菜单栏最大宽度", keywords: ["width", "截断", "宽度"]),
         SettingsSection(
             id: "rotation", titleKey: "菜单栏轮显自选列表",

@@ -87,6 +87,8 @@ final class StatusItemController: NSObject {
             } else {
                 Task { await model.refresh() }
             }
+        case .toggleRotationPause:
+            model.toggleRotationPause()
         }
     }
 
