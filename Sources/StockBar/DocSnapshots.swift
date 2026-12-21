@@ -82,6 +82,7 @@ enum DocSnapshots {
     private static func panelView(_ model: QuoteModel) -> some View {
         ContentView()
             .environmentObject(model)
+            .environment(\.isSnapshotRendering, true)
             .background(Color(nsColor: .windowBackgroundColor))
     }
 
@@ -122,5 +123,17 @@ enum DocSnapshots {
             case .encodeFailed(let name): return "PNG 编码失败:\(name)"
             }
         }
+    }
+}
+
+private struct SnapshotRenderingKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// 文档截图渲染时跳过交互式拖放目标(ImageRenderer 会把它们画成高亮和禁止符号)
+    var isSnapshotRendering: Bool {
+        get { self[SnapshotRenderingKey.self] }
+        set { self[SnapshotRenderingKey.self] = newValue }
     }
 }
