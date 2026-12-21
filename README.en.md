@@ -32,6 +32,7 @@ Data sources: [Yahoo Finance](https://finance.yahoo.com/) by default, or **EastM
 - **Reorderable watchlist**: right-click a row in the panel to move it up or down, or drag a row to a new position; the rotation order follows and the focused symbol stays put
 - **No blank start**: the last fetched quote is cached, so a cold start or dropped network still shows it (labelled as the saved one) until fresh data arrives
 - **Watchlist in the panel**: with rotation on, the panel lists every symbol with its price and change — click a row to focus it; each row carries a tiny session sparkline
+- **Copy quote**: the copy button in the panel puts `Name (CODE) price change%` on the clipboard for sharing
 - **Offline backoff**: repeated failures stretch the refresh interval (2×, 4× … up to 5 minutes) and snap back to your setting once a refresh succeeds
 
 What it looks like:

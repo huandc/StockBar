@@ -4,7 +4,9 @@ import SwiftUI
 /// 菜单栏点击后弹出的主面板:行情详情 + 右上角齿轮进入设置
 struct ContentView: View {
     @EnvironmentObject private var model: QuoteModel
+    @Environment(\.isSnapshotRendering) private var isSnapshotRendering
     @State private var showSettings = false
+    @State private var copiedQuote = false
 
     var body: some View {
         Group {
@@ -30,15 +32,40 @@ struct ContentView: View {
             footer
         }
         .overlay(alignment: .topTrailing) {
-            Button {
-                showSettings = true
-            } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 14))
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                Button(action: copyCurrentQuote) {
+                    Image(systemName: copiedQuote ? "checkmark" : "doc.on.doc")
+                        .font(.system(size: 14))
+                        .foregroundStyle(copiedQuote ? Color.accentColor : Color.secondary)
+                }
+                .buttonStyle(.plain)
+                .disabled(model.quote == nil)
+                .help(copiedQuote ? model.tr("已复制到剪贴板") : model.tr("复制当前行情"))
+                .accessibilityLabel(Text(model.tr("复制当前行情")))
+
+                Button {
+                    showSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 14))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .help(model.tr("设置"))
             }
-            .buttonStyle(.plain)
-            .help(model.tr("设置"))
+        }
+    }
+
+    /// 把当前行情复制成一行文本,图标短暂变为对勾作为反馈
+    private func copyCurrentQuote() {
+        guard let q = model.quote else { return }
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(QuoteShare.text(quote: q, name: model.resolvedName), forType: .string)
+        copiedQuote = true
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            copiedQuote = false
         }
     }
 
@@ -94,12 +121,7 @@ struct ContentView: View {
                 }
                 .buttonStyle(.plain)
                 .help(model.tr("点击切换,拖动排序;右键上移/下移"))
-                .draggable(row.symbol)
-                .dropDestination(for: String.self) { items, _ in
-                    guard let dragged = items.first else { return false }
-                    model.moveWatchlistItem(symbol: dragged, onto: row.symbol)
-                    return true
-                }
+                .modifier(WatchlistDragModifier(symbol: row.symbol, model: model, isEnabled: !isSnapshotRendering))
                 .contextMenu {
                     Button(model.tr("上移")) {
                         model.moveWatchlistItem(from: index, to: index - 1)
@@ -287,6 +309,29 @@ struct ContentView: View {
             Spacer()
             Button(model.tr("立即刷新")) { model.startRefresh() }
             Button(model.tr("退出"), role: .destructive) { NSApp.terminate(nil) }
+        }
+    }
+}
+
+/// 自选行的拖拽排序。文档图由 ImageRenderer 离屏渲染时跳过,
+/// 否则它会把每个放置目标画成黄色高亮并叠上禁止符号。
+private struct WatchlistDragModifier: ViewModifier {
+    let symbol: String
+    let model: QuoteModel
+    let isEnabled: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content
+                .draggable(symbol)
+                .dropDestination(for: String.self) { items, _ in
+                    guard let dragged = items.first else { return false }
+                    model.moveWatchlistItem(symbol: dragged, onto: symbol)
+                    return true
+                }
+        } else {
+            content
         }
     }
 }
