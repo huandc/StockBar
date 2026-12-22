@@ -43,6 +43,16 @@ struct ContentView: View {
                 .help(copiedQuote ? model.tr("已复制到剪贴板") : model.tr("复制当前行情"))
                 .accessibilityLabel(Text(model.tr("复制当前行情")))
 
+                Button(action: openQuoteDetails) {
+                    Image(systemName: "arrow.up.right.square")
+                        .font(.system(size: 14))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .disabled(model.quoteDetailsURL == nil)
+                .help(model.tr("用当前数据源打开行情详情页"))
+                .accessibilityLabel(Text(model.tr("打开行情详情页")))
+
                 Button {
                     showSettings = true
                 } label: {
@@ -54,6 +64,12 @@ struct ContentView: View {
                 .help(model.tr("设置"))
             }
         }
+    }
+
+    /// 用当前生效的数据源打开当前代码的行情详情页,交给系统默认浏览器
+    private func openQuoteDetails() {
+        guard let url = model.quoteDetailsURL else { return }
+        NSWorkspace.shared.open(url)
     }
 
     /// 把当前行情复制成一行文本,图标短暂变为对勾作为反馈

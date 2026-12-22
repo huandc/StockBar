@@ -468,6 +468,11 @@ final class QuoteModel: ObservableObject {
     /// 是否正在轮显(菜单栏出现多个符号时才算)
     var isRotating: Bool { !rotationSymbols.isEmpty }
 
+    /// 当前代码在当前生效数据源上的行情详情页
+    var quoteDetailsURL: URL? {
+        QuoteDetailsLink.url(for: displayedSymbol, provider: activeProvider)
+    }
+
     /// 暂停或继续自动轮显;未在轮显时等价于立即刷新当前符号
     func toggleRotationPause() {
         guard isRotating else {
