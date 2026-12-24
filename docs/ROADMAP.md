@@ -293,7 +293,12 @@
     用 `NSPasteboard` 写入并在 2 秒内把图标换成对勾反馈;中英文案与 README 同步;新增 3 个用例。
     同时修复:重拍文档图时发现自选行被拖放目标样式染成黄色高亮;`DocSnapshots` 通过 `isSnapshotRendering`
     环境值在离屏渲染时跳过拖放修饰符,正常界面仍可拖拽,`panel.png` 已重拍
-- [ ] **打开行情详情页**:按当前数据源打开 Yahoo Finance / 东方财富的当前代码行情页
+- [x] **打开行情详情页**:按当前数据源打开 Yahoo Finance / 东方财富的当前代码行情页
+  - 2026-12-22 完成:新增 `QuoteDetailsLink.url(for:provider:)`,Yahoo 用 `finance.yahoo.com/quote/<code>/`,
+    东方财富按市场拼 `quote.eastmoney.com` 的 `sh` / `sz` / `bj` / `hk` / `us` 路径
+    (港股补零到 5 位,北交所按 `.BJ` 后缀或无后缀 4/8/9 开头区分);`QuoteModel.quoteDetailsURL`
+    用当前生效数据源与 `displayedSymbol`,面板右上角加外链按钮经 `NSWorkspace` 打开,无效代码时禁用;
+    中英文案、README 与文档图同步;新增 4 个用例
 
 ## 已完成
 
@@ -339,3 +344,4 @@
 - [x] 2026-12-19 菜单栏轮显快速暂停:点击菜单栏可暂停/继续轮显并保持当前符号,菜单栏与面板显示暂停状态;新增 1 个用例
 - [x] 2026-12-20 发布 v1.8.0:release 分支触发打包与 Release(510,308 字节),Cask 版本与 sha256 同步
 - [x] 2026-12-21 复制当前行情:面板右上角一键复制「名称 (代码) 价格 涨跌幅」并短暂显示对勾;重拍文档图并修复拖放高亮污染;新增 3 个用例
+- [x] 2026-12-22 打开行情详情页:面板右上角外链按钮按当前生效数据源打开 Yahoo Finance / 东方财富对应页面;新增 4 个用例
