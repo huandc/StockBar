@@ -11,7 +11,7 @@ enum WatchlistRotation {
         var seen = Set<String>()
         var result: [String] = []
         for part in raw.components(separatedBy: separators) {
-            let symbol = part.trimmingCharacters(in: .whitespaces).uppercased()
+            let symbol = SymbolMapper.canonicalSymbol(part) ?? ""
             guard !symbol.isEmpty, !seen.contains(symbol) else { continue }
             seen.insert(symbol)
             result.append(symbol)

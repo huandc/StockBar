@@ -115,6 +115,15 @@ struct SettingsTransferTests {
         #expect(decoded.customSessionsEnabled == false)
     }
 
+    @Test("导入的代码写法也会规范")
+    func normalizesSymbolFormsOnImport() throws {
+        let decoded = try SettingsTransfer.decode(
+            #"{"symbol":"sh600519","watchlist":["hk700","SZ000001"],"alerts":[]}"#
+        )
+        #expect(decoded.symbol == "600519.SS")
+        #expect(decoded.watchlist == ["0700.HK", "000001.SZ"])
+    }
+
     @Test("版本超前、JSON 损坏与空输入分别报错")
     func reportsDecodeFailures() {
         #expect(throws: SettingsTransferError.empty) {

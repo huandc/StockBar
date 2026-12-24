@@ -48,6 +48,20 @@ struct SymbolMapperTests {
         #expect(SymbolMapper.eastMoneySecid("600519.XX") == nil)
     }
 
+    @Test("常见交易所前后缀写法规范成 Yahoo 风格")
+    func canonicalExchangeForms() {
+        #expect(SymbolMapper.canonicalSymbol("sh600519") == "600519.SS")
+        #expect(SymbolMapper.canonicalSymbol(" 600519.SH ") == "600519.SS")
+        #expect(SymbolMapper.canonicalSymbol("sz000001") == "000001.SZ")
+        #expect(SymbolMapper.canonicalSymbol("bj920001") == "920001.BJ")
+        #expect(SymbolMapper.canonicalSymbol("hk00700") == "0700.HK")
+        #expect(SymbolMapper.canonicalSymbol("700.hk") == "0700.HK")
+        #expect(SymbolMapper.canonicalSymbol("00700.HK") == "0700.HK")
+        #expect(SymbolMapper.canonicalSymbol(" aapl ") == "AAPL")
+        #expect(SymbolMapper.canonicalSymbol("SHABC") == "SHABC")
+        #expect(SymbolMapper.canonicalSymbol("   ") == nil)
+    }
+
     @Test("价格缩放位:美股/港股 3 位,其余 2 位")
     func scaleByMarket() {
         #expect(SymbolMapper.defaultScale(market: 105) == 3)

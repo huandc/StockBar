@@ -134,8 +134,7 @@ struct SettingsSnapshot: Codable, Equatable {
     func sanitized() -> SettingsSnapshot {
         var copy = self
         copy.settingsVersion = SettingsSnapshot.currentVersion
-        copy.symbol = symbol.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        if copy.symbol.isEmpty { copy.symbol = "AAPL" }
+        copy.symbol = SymbolMapper.canonicalSymbol(symbol) ?? "AAPL"
 
         if QuoteProvider(rawValue: provider) == nil { copy.provider = QuoteProvider.yahoo.rawValue }
         if MenuBarFormat(rawValue: menuBarFormat) == nil {
@@ -191,7 +190,7 @@ struct SettingsSnapshot: Codable, Equatable {
         var seen = Set<String>()
         var result: [PriceAlert] = []
         for alert in alerts {
-            let symbol = alert.symbol.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+            let symbol = SymbolMapper.canonicalSymbol(alert.symbol) ?? ""
             guard !symbol.isEmpty, alert.threshold > 0, alert.threshold.isFinite else { continue }
             let key = "\(symbol)|\(alert.direction.rawValue)|\(alert.threshold)"
             guard seen.insert(key).inserted else { continue }

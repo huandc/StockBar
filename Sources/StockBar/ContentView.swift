@@ -1023,8 +1023,9 @@ struct SettingsView: View {
     }
 
     private func save() {
-        let trimmed = draftSymbol.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.isEmpty { model.symbol = trimmed }
+        if let canonical = SymbolMapper.canonicalSymbol(draftSymbol) {
+            model.symbol = canonical
+        }
         model.selectedProvider = draftProvider
         model.enableFallback = draftEnableFallback
         model.refreshInterval = draftRefreshInterval

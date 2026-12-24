@@ -3,7 +3,7 @@ import Foundation
 /// 按数据源把股票代码转换成行情详情页地址(纯函数,便于测试)
 enum QuoteDetailsLink {
     static func url(for symbol: String, provider: QuoteProvider) -> URL? {
-        let code = symbol.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let code = SymbolMapper.canonicalSymbol(symbol) ?? ""
         guard !code.isEmpty else { return nil }
         switch provider {
         case .yahoo:
