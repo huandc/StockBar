@@ -87,7 +87,7 @@ Click the number in the menu bar to open the panel; ⚙️ in the top-right open
 | Menu bar click | Open panel / Refresh now / Next symbol / Pause or resume rotation; in the latter modes right-click opens the panel |
 | Search settings | Type a keyword at the top of settings to list matching groups and jump there |
 
-Symbol syntax: Shanghai `600519.SS`, Shenzhen `000001.SZ`, Hong Kong `0700.HK`, US tickers as-is (`AAPL`).
+Symbol syntax: Shanghai `600519.SS`, Shenzhen `000001.SZ`, Hong Kong `0700.HK`, US tickers as-is (`AAPL`). Common exchange forms such as `SH600519`, `600519.SH`, `SZ000001`, `BJ920001` and `HK00700` are normalised on save.
 
 Template placeholders: `{name}` `{code}` `{price}` `{change}` `{changePercent}`
 Example: `{name} {price}({changePercent}%)` → `Kweichow Moutai 1341.99(-0.98%)`

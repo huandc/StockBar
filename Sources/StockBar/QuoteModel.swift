@@ -499,7 +499,7 @@ final class QuoteModel: ObservableObject {
 
     init() {
         let defaults = UserDefaults.standard
-        let initialSymbol = defaults.string(forKey: "symbol") ?? "AAPL"
+        let initialSymbol = SymbolMapper.canonicalSymbol(defaults.string(forKey: "symbol") ?? "AAPL") ?? "AAPL"
         symbol = initialSymbol
         symbolHistory = defaults.stringArray(forKey: "symbolHistory") ?? []
         refreshInterval = defaults.object(forKey: "refreshInterval") as? Int ?? 10
@@ -639,7 +639,7 @@ final class QuoteModel: ObservableObject {
 
     /// 加一条提醒;同一代码+方向+价格重复时忽略
     func addAlert(symbol rawSymbol: String, threshold: Double, direction: AlertDirection) {
-        let trimmed = rawSymbol.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let trimmed = SymbolMapper.canonicalSymbol(rawSymbol) ?? ""
         guard !trimmed.isEmpty, threshold > 0 else { return }
         let duplicated = alerts.contains {
             $0.symbol == trimmed && $0.direction == direction && abs($0.threshold - threshold) < 0.0001

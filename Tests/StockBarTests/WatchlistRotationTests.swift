@@ -39,6 +39,12 @@ struct WatchlistRotationTests {
         #expect(WatchlistRotation.normalize(WatchlistRotation.join(symbols)) == symbols)
     }
 
+    @Test("自选输入中的交易所写法会先规范化再去重")
+    func normalizesExchangePrefixes() {
+        let list = WatchlistRotation.normalize("sh600519, 600519.SH, hk700, SZ000001, hk00700")
+        #expect(list == ["600519.SS", "0700.HK", "000001.SZ"])
+    }
+
     @Test("关闭轮显或只有一个符号时不轮显")
     func rotationSymbolsGate() {
         #expect(WatchlistRotation.rotationSymbols(watchlist: ["AAPL", "MSFT"], enabled: false).isEmpty)

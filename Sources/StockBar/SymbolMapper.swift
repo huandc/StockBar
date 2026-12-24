@@ -5,6 +5,44 @@ import Foundation
 /// 0=深市, 1=沪市, 105=美股, 116=港股(北交所按深市 0 处理,待实测)。
 enum SymbolMapper {
 
+    /// 把用户输入规范成统一的 Yahoo 风格代码,便于保存、提醒匹配与生成详情链接。
+    /// 支持 `SH600519`、`600519.SH`、`SZ000001`、`BJ920001`、`HK00700` 等常见交易所写法;
+    /// 无法识别的非空输入按大写原样返回,保留用户输入。
+    static func canonicalSymbol(_ raw: String) -> String? {
+        let upper = raw.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard !upper.isEmpty else { return nil }
+
+        if upper.hasSuffix(".SH") {
+            let code = String(upper.dropLast(3))
+            if !code.isEmpty, code.allSatisfy({ $0.isNumber }) { return "\(code).SS" }
+            return upper
+        }
+        if upper.hasSuffix(".HK") {
+            let code = String(upper.dropLast(3))
+            if let code = canonicalHongKongCode(code) { return "\(code).HK" }
+            return upper
+        }
+        for (prefix, suffix) in [("SH", ".SS"), ("SZ", ".SZ"), ("BJ", ".BJ")] {
+            guard upper.hasPrefix(prefix) else { continue }
+            let code = String(upper.dropFirst(2))
+            if !code.isEmpty, code.allSatisfy({ $0.isNumber }) { return code + suffix }
+        }
+        if upper.hasPrefix("HK") {
+            let code = String(upper.dropFirst(2))
+            if let code = canonicalHongKongCode(code) { return "\(code).HK" }
+        }
+        return upper
+    }
+
+    /// 港股代码去掉前导 0 后至少补足 4 位,如 `HK00700` / `00700.HK` → `0700.HK`
+    private static func canonicalHongKongCode(_ raw: String) -> String? {
+        guard !raw.isEmpty, raw.allSatisfy({ $0.isNumber }) else { return nil }
+        let digits = raw.drop(while: { $0 == "0" })
+        let trimmed = digits.isEmpty ? "0" : String(digits)
+        guard trimmed.count < 4 else { return trimmed }
+        return String(repeating: "0", count: 4 - trimmed.count) + trimmed
+    }
+
     /// 解析 Yahoo 风格代码 → 东方财富 (市场号, 代码)
     static func eastMoneyMarketAndCode(_ raw: String) -> (market: Int, code: String)? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
