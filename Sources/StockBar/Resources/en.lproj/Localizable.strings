@@ -128,7 +128,9 @@
 
 /* Panel: watchlist row action */
 "切换到该代码" = "Switch to this symbol";
-"点击切换,拖动排序;右键上移/下移" = "Click to focus, drag to reorder, or right-click to move up/down";
+"点击切换,拖动排序;右键复制、打开行情页或调整顺序" = "Click to focus, drag to reorder; right-click to copy, open the quote page or change the order";
+"复制行情" = "Copy quote";
+"打开行情页" = "Open quote page";
 
 /* Provider connectivity check */
 "测试连接" = "Test connection";

@@ -43,7 +43,9 @@ struct ContentView: View {
                 .help(copiedQuote ? model.tr("已复制到剪贴板") : model.tr("复制当前行情"))
                 .accessibilityLabel(Text(model.tr("复制当前行情")))
 
-                Button(action: openQuoteDetails) {
+                Button {
+                    openQuoteDetails(for: model.displayedSymbol)
+                } label: {
                     Image(systemName: "arrow.up.right.square")
                         .font(.system(size: 14))
                         .foregroundStyle(.secondary)
@@ -66,18 +68,28 @@ struct ContentView: View {
         }
     }
 
-    /// 用当前生效的数据源打开当前代码的行情详情页,交给系统默认浏览器
-    private func openQuoteDetails() {
-        guard let url = model.quoteDetailsURL else { return }
+    /// 用当前生效的数据源打开指定代码的行情详情页,交给系统默认浏览器
+    private func openQuoteDetails(for symbol: String) {
+        guard let url = model.quoteDetailsURL(for: symbol) else { return }
         NSWorkspace.shared.open(url)
     }
 
     /// 把当前行情复制成一行文本,图标短暂变为对勾作为反馈
     private func copyCurrentQuote() {
         guard let q = model.quote else { return }
+        copyQuote(q, name: model.resolvedName)
+    }
+
+    /// 复制自选行的行情;用该行自己的名称,没有行情时不做任何事
+    private func copyWatchlistQuote(_ row: WatchlistRow) {
+        guard let q = model.watchQuotes[row.symbol] else { return }
+        copyQuote(q, name: row.name)
+    }
+
+    private func copyQuote(_ q: Quote, name: String?) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
-        pasteboard.setString(QuoteShare.text(quote: q, name: model.resolvedName), forType: .string)
+        pasteboard.setString(QuoteShare.text(quote: q, name: name), forType: .string)
         copiedQuote = true
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 2_000_000_000)
@@ -136,9 +148,18 @@ struct ContentView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(model.tr("点击切换,拖动排序;右键上移/下移"))
+                .help(model.tr("点击切换,拖动排序;右键复制、打开行情页或调整顺序"))
                 .modifier(WatchlistDragModifier(symbol: row.symbol, model: model, isEnabled: !isSnapshotRendering))
                 .contextMenu {
+                    Button(model.tr("复制行情")) {
+                        copyWatchlistQuote(row)
+                    }
+                    .disabled(model.watchQuotes[row.symbol] == nil)
+                    Button(model.tr("打开行情页")) {
+                        openQuoteDetails(for: row.symbol)
+                    }
+                    .disabled(model.quoteDetailsURL(for: row.symbol) == nil)
+                    Divider()
                     Button(model.tr("上移")) {
                         model.moveWatchlistItem(from: index, to: index - 1)
                     }
