@@ -842,6 +842,12 @@ struct SettingsView: View {
                         addAlertDraft()
                     }
                     .controlSize(.small)
+                    .disabled(AlertThresholdInput.value(draftAlertThreshold) == nil)
+                }
+                if let hint = alertThresholdHint {
+                    Text(hint)
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
                 }
                 Toggle(model.tr("触发时发系统通知"), isOn: $draftAlertNotifications)
                     .toggleStyle(.switch)
@@ -996,12 +1002,15 @@ struct SettingsView: View {
 
     /// 把输入框里的代码与价格变成一条提醒
     private func addAlertDraft() {
-        guard let threshold = Double(draftAlertThreshold.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-            return
-        }
+        guard let threshold = AlertThresholdInput.value(draftAlertThreshold) else { return }
         let symbol = draftAlertSymbol.isEmpty ? model.symbol : draftAlertSymbol
         model.addAlert(symbol: symbol, threshold: threshold, direction: draftAlertDirection)
         draftAlertThreshold = ""
+    }
+
+    /// 提醒阈值输入框的实时校验提示;空输入不提示
+    private var alertThresholdHint: String? {
+        AlertThresholdInput.hint(for: draftAlertThreshold, localization: model.localization)
     }
 
     /// 轮显输入校验提示
