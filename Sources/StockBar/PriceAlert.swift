@@ -55,6 +55,38 @@ struct PriceAlert: Codable, Equatable, Identifiable {
     }
 }
 
+/// 提醒阈值输入校验:空输入、非数字、非正数都不该悄悄丢掉
+enum AlertThresholdInput {
+    enum Issue: Equatable {
+        case invalidNumber
+        case notPositive
+    }
+
+    /// 数字且有限、并且大于 0 才算有效
+    static func issue(_ text: String) -> Issue? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let value = Double(trimmed), value.isFinite else { return .invalidNumber }
+        return value > 0 ? nil : .notPositive
+    }
+
+    static func value(_ text: String) -> Double? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard issue(trimmed) == nil, let parsed = Double(trimmed) else { return nil }
+        return parsed
+    }
+
+    /// 输入框下方的实时提示;还没输入时保持安静
+    static func hint(for text: String, localization: Localization) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        switch issue(trimmed) {
+        case .invalidNumber: return localization.text("请输入有效的数字价格")
+        case .notPositive: return localization.text("提醒价格必须大于 0")
+        case nil: return nil
+        }
+    }
+}
+
 /// 提醒评估:纯函数,输入行情价格,输出状态变化事件
 enum AlertEvaluator {
     enum Event: Equatable {
