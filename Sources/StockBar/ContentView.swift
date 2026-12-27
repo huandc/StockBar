@@ -510,6 +510,10 @@ struct SettingsView: View {
                         ForEach(model.symbolHistory, id: \.self) { s in
                             Button(s) { draftSymbol = s }
                         }
+                        Divider()
+                        Button(model.tr("清空历史记录"), role: .destructive) {
+                            model.clearSymbolHistory()
+                        }
                     }
                 } label: {
                     Image(systemName: "clock.arrow.circlepath")
