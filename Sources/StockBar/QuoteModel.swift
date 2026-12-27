@@ -495,7 +495,6 @@ final class QuoteModel: ObservableObject {
         restartRotationTimer()
     }
 
-    private static let maxHistoryCount = 10
     private var timer: Timer?
     private var rotationTimer: Timer?
 
@@ -609,16 +608,16 @@ final class QuoteModel: ObservableObject {
 
     /// 记录股票代码到历史(去重、最新在前、最多 10 条)
     func recordHistory(_ symbol: String) {
-        let trimmed = symbol.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        let upper = trimmed.uppercased()
-        var list = symbolHistory.filter { $0.uppercased() != upper }
-        list.insert(upper, at: 0)
-        if list.count > Self.maxHistoryCount {
-            list = Array(list.prefix(Self.maxHistoryCount))
-        }
-        symbolHistory = list
-        UserDefaults.standard.set(list, forKey: "symbolHistory")
+        let updated = SymbolHistory.adding(symbol, to: symbolHistory)
+        guard updated != symbolHistory else { return }
+        symbolHistory = updated
+        UserDefaults.standard.set(updated, forKey: "symbolHistory")
+    }
+
+    /// 清空最近使用的代码历史;当前代码、自选与提醒都不受影响
+    func clearSymbolHistory() {
+        symbolHistory = []
+        UserDefaults.standard.removeObject(forKey: "symbolHistory")
     }
 
     // MARK: 刷新

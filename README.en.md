@@ -22,7 +22,7 @@ Data sources: [Yahoo Finance](https://finance.yahoo.com/) by default, or **EastM
 - Always-on menu bar display; format is configurable (price / code + price / name + price / custom template)
 - Two data sources with automatic failover when the primary one misbehaves
 - Colour schemes: green-up / red-down, red-up / green-down, or three custom colours
-- US, China A-share and Hong Kong symbols, with a history of recently used codes
+- US, China A-share and Hong Kong symbols, with a history of recently used codes (clearable from the menu)
 - Auto refresh every 5 / 10 / 30 / 60 seconds, optionally only during market hours
 - **Watchlist rotation**: cycle several symbols in the menu bar on an interval, from cached quotes (no extra requests); the click action can pause/resume rotation, holding the current symbol while quotes keep refreshing
 - **Width-aware menu bar**: long names are truncated from the front so the price always survives
@@ -66,7 +66,7 @@ Click the number in the menu bar to open the panel; ⚙️ in the top-right open
 
 | Setting | What it does |
 | --- | --- |
-| Symbol | Type a ticker, or pick a recent one from the clock button |
+| Symbol | Type a ticker, or pick a recent one from the clock button; clear the history from the bottom of the menu |
 | Data source | Yahoo Finance / EastMoney |
 | Test connection | Probes Yahoo / EastMoney one by one and reports latency or the failure reason |
 | Advanced tools | Diagnostics copy and settings backup live here, collapsed by default |

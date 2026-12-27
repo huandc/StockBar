@@ -3,6 +3,7 @@
 "保存" = "Save";
 "股票代码,如 AAPL / 600519.SS / 0700.HK" = "Symbol, e.g. AAPL / 600519.SS / 0700.HK";
 "历史记录" = "Recent symbols";
+"清空历史记录" = "Clear history";
 "暂无历史记录" = "No recent symbols";
 "加载中…" = "Loading…";
 "尚未更新" = "Not updated yet";
