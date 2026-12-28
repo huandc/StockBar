@@ -405,6 +405,9 @@ struct SettingsView: View {
     @State private var draftAlertDirection: AlertDirection = .above
     @State private var draftAlertThreshold = ""
     @State private var draftAlertNotifications = false
+    /// 「发送测试通知」的进行状态与结果提示
+    @State private var isSendingTestNotification = false
+    @State private var testNotificationNote: String?
     /// 「复制诊断信息」按钮的短暂成功提示
     @State private var diagnosticsCopied = false
     @State private var showAdvancedTools = false
@@ -857,6 +860,18 @@ struct SettingsView: View {
                     .toggleStyle(.switch)
                     .controlSize(.mini)
                     .font(.caption)
+                if draftAlertNotifications {
+                    Button(model.tr("发送测试通知")) {
+                        sendTestNotification()
+                    }
+                    .controlSize(.small)
+                    .disabled(isSendingTestNotification)
+                    if let note = testNotificationNote {
+                        Text(note)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 if model.notificationsDenied {
                     Text(model.tr("系统通知未授权,可在「系统设置 › 通知」里打开"))
                         .font(.caption2)
@@ -1017,6 +1032,18 @@ struct SettingsView: View {
         AlertThresholdInput.hint(for: draftAlertThreshold, localization: model.localization)
     }
 
+    /// 发送一条测试通知,并把结果写回下方提示
+    private func sendTestNotification() {
+        isSendingTestNotification = true
+        testNotificationNote = nil
+        Task { @MainActor in
+            let sent = await model.sendTestNotification()
+            testNotificationNote =
+                sent ? model.tr("已发送测试通知") : model.tr("未能发送测试通知,请检查系统通知权限")
+            isSendingTestNotification = false
+        }
+    }
+
     /// 轮显输入校验提示
     private var rotationHint: String? {
         let parsed = WatchlistRotation.normalize(draftWatchlistText)
@@ -1054,6 +1081,8 @@ struct SettingsView: View {
         draftFlatColor = model.flatColor
         draftAppLanguage = model.appLanguage
         draftAlertNotifications = model.alertNotifications
+        isSendingTestNotification = false
+        testNotificationNote = nil
     }
 
     private func save() {

@@ -26,6 +26,14 @@ enum AlertNotifierContent {
         )
         return AlertMessage(title: title, body: body)
     }
+
+    /// 设置页「发送测试通知」的文案:确认系统能显示标题与正文
+    static func testMessage(localization l10n: Localization) -> AlertMessage {
+        AlertMessage(
+            title: l10n.text("StockBar 通知测试"),
+            body: l10n.text("如果你看到这条通知,说明系统通知可以正常送达。")
+        )
+    }
 }
 
 /// 系统通知发送器。通知中心只对带 bundle identifier 的 .app 生效,

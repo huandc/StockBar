@@ -46,4 +46,14 @@ struct AlertNotifierTests {
         #expect(message.title == "Microsoft alert triggered")
         #expect(message.body == "MSFT Crosses below 400.00, now 398.46")
     }
+
+    @Test("测试通知有本地化标题与正文")
+    func testMessageLocalized() {
+        let chinese = AlertNotifierContent.testMessage(localization: .chinese)
+        #expect(chinese.title == "StockBar 通知测试")
+        #expect(chinese.body == "如果你看到这条通知,说明系统通知可以正常送达。")
+        let english = AlertNotifierContent.testMessage(localization: .english)
+        #expect(english.title == "StockBar notification test")
+        #expect(english.body.lowercased().contains("notification"))
+    }
 }

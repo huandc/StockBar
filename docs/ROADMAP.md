@@ -325,7 +325,10 @@
   - 2026-12-27 完成:抽出 `SymbolHistory.adding(_:to:)` 纯函数(最新在前、大小写去重、上限 10 条),
     `QuoteModel.recordHistory` 改用它;`clearSymbolHistory()` 清空并删除 `symbolHistory` 默认值,
     历史菜单底部新增 destructive 按钮;中英文案、README 同步;新增 3 个用例
-- [ ] **测试通知**:设置页加「发送测试通知」按钮,立即验证系统通知权限与文案
+- [x] **测试通知**:设置页加「发送测试通知」按钮,立即验证系统通知权限与文案
+  - 2026-12-28 完成:`AlertNotifierContent.testMessage(localization:)` 提供中英测试文案;
+    `QuoteModel.sendTestNotification()` 请求系统授权并发送,无 bundle 或授权被拒时返回 false;
+    设置页通知开关开启后显示「发送测试通知」按钮与结果提示;README 同步;新增 1 个用例
 - [ ] **菜单栏显示货币符号**:价格格式可选显示 ¥ / $ / HK$ 等货币前缀,跨市场更醒目
 
 ## 已完成
@@ -377,3 +380,4 @@
 - [x] 2026-12-25 自选行右键操作:右键菜单新增「复制行情」「打开行情页」,复用 QuoteShare 与 QuoteDetailsLink,无行情/无效链接时禁用
 - [x] 2026-12-26 提醒阈值输入提示:非数字/非正数实时提示并禁用「添加」,新增 AlertThresholdInput 与 3 个用例
 - [x] 2026-12-27 清空历史记录:历史菜单底部新增 destructive 按钮,抽出并测试 SymbolHistory 去重/上限逻辑
+- [x] 2026-12-28 测试通知:设置页在通知开关开启后可发送测试通知,立即验证权限与中英文案
