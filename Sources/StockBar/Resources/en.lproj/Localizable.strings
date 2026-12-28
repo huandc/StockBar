@@ -134,6 +134,11 @@
 "打开行情页" = "Open quote page";
 "请输入有效的数字价格" = "Enter a valid numeric price";
 "提醒价格必须大于 0" = "Alert price must be greater than 0";
+"发送测试通知" = "Send test notification";
+"已发送测试通知" = "Test notification sent";
+"未能发送测试通知,请检查系统通知权限" = "Could not send the test notification. Check notification permission.";
+"StockBar 通知测试" = "StockBar notification test";
+"如果你看到这条通知,说明系统通知可以正常送达。" = "If you can see this notification, system notifications are working.";
 
 /* Provider connectivity check */
 "测试连接" = "Test connection";

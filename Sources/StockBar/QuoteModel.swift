@@ -708,6 +708,19 @@ final class QuoteModel: ObservableObject {
         }
     }
 
+    /// 发送一条测试通知,验证系统权限与通知文案。
+    /// 不依赖「触发时发系统通知」是否已保存打开,但会先请求授权;
+    /// 返回 false 表示无法送达(无 bundle、未授权或被拒)。
+    @discardableResult
+    func sendTestNotification() async -> Bool {
+        guard AlertNotifier.shared.isAvailable else { return false }
+        let granted = await AlertNotifier.shared.requestAuthorization()
+        notificationsDenied = !granted
+        guard granted else { return false }
+        AlertNotifier.shared.send(AlertNotifierContent.testMessage(localization: localization))
+        return true
+    }
+
     /// 记录一次采样(按代码分桶)
     private func recordSample(for fetched: Quote) {
         var trend = trends[fetched.symbol] ?? PriceTrend()

@@ -80,7 +80,7 @@ Click the number in the menu bar to open the panel; ⚙️ in the top-right open
 | Watchlist rotation | Toggle, symbol list, and rotation interval (5 / 10 / 30 / 60 s); drag rows in the panel to reorder |
 | Language | Follow System / 简体中文 / English, applied instantly |
 | Price alerts | Up/down thresholds; the menu bar shows a bell while triggered, re-armed after the price returns; invalid input shows an inline hint |
-| Alert notifications | Post a system notification when an alert triggers; the first toggle asks for permission, denied means System Settings › Notifications |
+| Alert notifications | Post a system notification when an alert triggers; the first toggle asks for permission, denied means System Settings › Notifications; once on, use «Send test notification» to verify permission and delivery |
 | Diagnostics | One click copies version, source status, failure count and current settings to the clipboard |
 | Settings backup | Copy the settings JSON or import it from the clipboard to move between machines; covers watchlist, rotation, alerts and appearance, history excluded |
 | Reset to defaults | In Advanced tools, restore symbol, watchlist, rotation, alerts and appearance; history is kept |
