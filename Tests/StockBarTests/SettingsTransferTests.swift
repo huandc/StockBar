@@ -20,6 +20,7 @@ struct SettingsTransferTests {
                 SessionRange(startMinute: 13 * 60, endMinute: 15 * 60),
             ],
             menuBarFormat: MenuBarFormat.namePrice.rawValue,
+            menuBarShowsCurrency: true,
             menuBarClickAction: MenuBarClickAction.nextSymbol.rawValue,
             menuBarTemplate: "{name} {price}",
             menuBarMaxWidth: 260,
@@ -57,6 +58,7 @@ struct SettingsTransferTests {
         #expect(decoded.refreshInterval == 60)
         #expect(decoded.provider == defaults.provider)
         #expect(decoded.menuBarFormat == defaults.menuBarFormat)
+        #expect(decoded.menuBarShowsCurrency == false)
         #expect(decoded.appLanguage == defaults.appLanguage)
         #expect(decoded.alerts.isEmpty)
         #expect(decoded.settingsVersion == SettingsSnapshot.currentVersion)
@@ -149,6 +151,7 @@ struct SettingsTransferTests {
         #expect(defaults == SettingsSnapshot())
         #expect(defaults.symbol == "AAPL")
         #expect(defaults.provider == QuoteProvider.yahoo.rawValue)
+        #expect(defaults.menuBarShowsCurrency == false)
         #expect(defaults.refreshInterval == 10)
         #expect(defaults.menuBarMaxWidth == MenuBarLayout.defaultMaxWidth)
         #expect(defaults.watchlist.isEmpty)

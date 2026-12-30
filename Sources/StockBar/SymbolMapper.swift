@@ -90,4 +90,14 @@ enum SymbolMapper {
         default: return 2
         }
     }
+
+    /// 东方财富接口不返回货币代码,由市场号推断 ISO 代码(105 美股 / 116 港股 / 0、1 沪深与北交所)
+    static func currencyCode(forMarket market: Int) -> String {
+        switch market {
+        case 105: return "USD"
+        case 116: return "HKD"
+        case 0, 1: return "CNY"
+        default: return ""
+        }
+    }
 }
