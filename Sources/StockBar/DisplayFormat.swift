@@ -35,16 +35,20 @@ enum MenuBarText {
         code: String,
         name: String?,
         quote: Quote?,
-        template: String
+        template: String,
+        showsCurrency: Bool = false
     ) -> String {
         guard let q = quote else { return format == .icon ? "" : code + " --" }
+        let currencyPrefix =
+            showsCurrency ? CurrencySymbol.prefix(currency: q.currency, symbol: q.symbol) : ""
+        let priceText = currencyPrefix + String(format: "%.2f", q.price)
         switch format {
         case .price:
-            return String(format: "%.2f", q.price)
+            return priceText
         case .codePrice:
-            return code + " " + String(format: "%.2f", q.price)
+            return code + " " + priceText
         case .namePrice:
-            return (name ?? code) + " " + String(format: "%.2f", q.price)
+            return (name ?? code) + " " + priceText
         case .percent:
             return String(format: "%+.2f%%", q.changePercent)
         case .arrow:
@@ -53,14 +57,15 @@ enum MenuBarText {
             return ""
         case .custom:
             let trimmed = template.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else { return code + " " + String(format: "%.2f", q.price) }
+            guard !trimmed.isEmpty else { return code + " " + priceText }
             return MenuBarTemplate.render(
                 template: trimmed,
                 code: code,
                 name: name,
                 price: q.price,
                 change: q.change,
-                changePercent: q.changePercent
+                changePercent: q.changePercent,
+                currencyPrefix: currencyPrefix
             )
         }
     }
@@ -81,12 +86,14 @@ enum MenuBarTemplate {
         name: String?,
         price: Double,
         change: Double,
-        changePercent: Double
+        changePercent: Double,
+        currencyPrefix: String = ""
     ) -> String {
         var result = template
         result = result.replacingOccurrences(of: "{name}", with: name ?? code)
         result = result.replacingOccurrences(of: "{code}", with: code)
-        result = result.replacingOccurrences(of: "{price}", with: String(format: "%.2f", price))
+        result = result.replacingOccurrences(
+            of: "{price}", with: currencyPrefix + String(format: "%.2f", price))
         result = result.replacingOccurrences(of: "{change}", with: String(format: "%+.2f", change))
         result = result.replacingOccurrences(of: "{changePercent}", with: String(format: "%+.2f%%", changePercent))
         return result

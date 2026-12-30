@@ -25,6 +25,7 @@ Data sources: [Yahoo Finance](https://finance.yahoo.com/) by default, or **EastM
 - US, China A-share and Hong Kong symbols, with a history of recently used codes (clearable from the menu)
 - Auto refresh every 5 / 10 / 30 / 60 seconds, optionally only during market hours
 - **Watchlist rotation**: cycle several symbols in the menu bar on an interval, from cached quotes (no extra requests); the click action can pause/resume rotation, holding the current symbol while quotes keep refreshing
+- **Currency symbol**: optionally prefix menu bar prices with ¥ / $ / HK$ etc., inferred from the quote currency or the symbol suffix; only formats that show a price are affected
 - **Width-aware menu bar**: long names are truncated from the front so the price always survives
 - **Honest failure states**: a warning icon plus "retry at 21:30:05" instead of a silently frozen number
 - **Price alerts**: a bell in the menu bar when a price crosses your up/down threshold; re-arms after the price returns; optional system notification so you catch it away from the screen; invalid or non-positive input shows an inline hint and disables Add
@@ -71,6 +72,7 @@ Click the number in the menu bar to open the panel; ⚙️ in the top-right open
 | Test connection | Probes Yahoo / EastMoney one by one and reports latency or the failure reason |
 | Advanced tools | Diagnostics copy and settings backup live here, collapsed by default |
 | Menu bar format | Price, code + price, name + price, change % (▲ only), direction arrow, icon only, or a custom template |
+| Currency symbol | Optional ¥ / $ / HK$ prefix before menu bar prices (from the quote currency or symbol suffix); only formats that show a price |
 | Custom name | Alias takes priority; hidden when the format has no name |
 | Colour scheme | International, Chinese convention, or three custom colours |
 | Refresh interval | 5 / 10 / 30 / 60 seconds |
@@ -89,7 +91,7 @@ Click the number in the menu bar to open the panel; ⚙️ in the top-right open
 
 Symbol syntax: Shanghai `600519.SS`, Shenzhen `000001.SZ`, Hong Kong `0700.HK`, US tickers as-is (`AAPL`). Common exchange forms such as `SH600519`, `600519.SH`, `SZ000001`, `BJ920001` and `HK00700` are normalised on save.
 
-Template placeholders: `{name}` `{code}` `{price}` `{change}` `{changePercent}`
+Template placeholders: `{name}` `{code}` `{price}` `{change}` `{changePercent}`; with the currency symbol on, `{price}` also carries the prefix.
 Example: `{name} {price}({changePercent}%)` → `Kweichow Moutai 1341.99(-0.98%)`
 
 ## 🔧 Build from source

@@ -329,7 +329,11 @@
   - 2026-12-28 完成:`AlertNotifierContent.testMessage(localization:)` 提供中英测试文案;
     `QuoteModel.sendTestNotification()` 请求系统授权并发送,无 bundle 或授权被拒时返回 false;
     设置页通知开关开启后显示「发送测试通知」按钮与结果提示;README 同步;新增 1 个用例
-- [ ] **菜单栏显示货币符号**:价格格式可选显示 ¥ / $ / HK$ 等货币前缀,跨市场更醒目
+- [x] **菜单栏显示货币符号**:价格格式可选显示 ¥ / $ / HK$ 等货币前缀,跨市场更醒目
+  - 2026-12-30 完成:新增 `CurrencySymbol.prefix(currency:symbol:)`(USD / CNY / HKD / EUR / GBP 等映射,
+    货币代码缺失时按股票代码后缀兜底);`MenuBarText.render` 加 `showsCurrency` 参数,标准格式与自定义 `{price}` 都带前缀;
+    新增持久化设置 `menuBarShowsCurrency`(默认关闭,进 `SettingsSnapshot` 导入导出),设置页加勾选项与示例,
+    设置搜索加「货币 / currency」;东方财富行情按市场号补上 `currency`;中英 README 同步;新增 4 个用例
 
 ## 已完成
 
@@ -381,3 +385,4 @@
 - [x] 2026-12-26 提醒阈值输入提示:非数字/非正数实时提示并禁用「添加」,新增 AlertThresholdInput 与 3 个用例
 - [x] 2026-12-27 清空历史记录:历史菜单底部新增 destructive 按钮,抽出并测试 SymbolHistory 去重/上限逻辑
 - [x] 2026-12-28 测试通知:设置页在通知开关开启后可发送测试通知,立即验证权限与中英文案
+- [x] 2026-12-30 菜单栏货币符号:可选在价格前显示 ¥ / $ / HK$ 等符号,默认关闭;东方财富按市场号补上货币代码

@@ -24,7 +24,7 @@ enum SettingsSearch {
         ),
         SettingsSection(
             id: "format", titleKey: "菜单栏格式",
-            keywords: ["format", "模板", "template", "箭头", "涨跌幅", "图标", "icon"]
+            keywords: ["format", "模板", "template", "箭头", "涨跌幅", "图标", "icon", "货币", "currency"]
         ),
         SettingsSection(
             id: "click", titleKey: "点击菜单栏图标",

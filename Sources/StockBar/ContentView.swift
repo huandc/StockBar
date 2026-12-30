@@ -389,6 +389,7 @@ struct SettingsView: View {
     /// 自定义时段文本(每行 [开始, 结束],格式 HH:mm)
     @State private var draftSessionTexts: [[String]] = []
     @State private var draftMenuBarFormat: MenuBarFormat = .codePrice
+    @State private var draftMenuBarShowsCurrency = false
     @State private var draftMenuBarTemplate = ""
     @State private var draftWatchlistText: String = ""
     @State private var draftRotationEnabled: Bool = false
@@ -661,6 +662,12 @@ struct SettingsView: View {
                         .textFieldStyle(.roundedBorder)
                         .font(.caption)
                 }
+                Toggle(model.tr("价格前显示货币符号"), isOn: $draftMenuBarShowsCurrency)
+                    .font(.caption)
+                    .toggleStyle(.checkbox)
+                Text(model.tr("如 ¥1341.99 / $201.23 / HK$398.60;仅影响含价格的格式"))
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
             }
 
             VStack(alignment: .leading, spacing: 4) {
@@ -1068,6 +1075,7 @@ struct SettingsView: View {
             [Self.formatMinute($0.startMinute), Self.formatMinute($0.endMinute)]
         }
         draftMenuBarFormat = model.menuBarFormat
+        draftMenuBarShowsCurrency = model.menuBarShowsCurrency
         draftMenuBarTemplate = model.menuBarTemplate
         draftMenuBarMaxWidth = model.menuBarMaxWidth
         draftMenuBarClickAction = model.menuBarClickAction
@@ -1113,6 +1121,7 @@ struct SettingsView: View {
         }
         model.customSessionsEnabled = draftCustomSessionsEnabled
         model.menuBarFormat = draftMenuBarFormat
+        model.menuBarShowsCurrency = draftMenuBarShowsCurrency
         model.menuBarTemplate = draftMenuBarTemplate
         model.rotationInterval = draftRotationInterval
         model.updateWatchlist(from: draftWatchlistText)

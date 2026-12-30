@@ -131,6 +131,13 @@ final class QuoteModel: ObservableObject {
         }
     }
 
+    /// 菜单栏价格前是否显示货币符号(¥ / $ / HK$;默认关闭)
+    @Published var menuBarShowsCurrency: Bool {
+        didSet {
+            UserDefaults.standard.set(menuBarShowsCurrency, forKey: "menuBarShowsCurrency")
+        }
+    }
+
     /// 菜单栏文本最大宽度(点);0 表示不限制。超出时从开头截断,保留代码与数值
     @Published var menuBarMaxWidth: Double {
         didSet {
@@ -236,6 +243,7 @@ final class QuoteModel: ObservableObject {
             customSessionsEnabled: customSessionsEnabled,
             customSessions: customSessions,
             menuBarFormat: menuBarFormat.rawValue,
+            menuBarShowsCurrency: menuBarShowsCurrency,
             menuBarClickAction: menuBarClickAction.rawValue,
             menuBarTemplate: menuBarTemplate,
             menuBarMaxWidth: menuBarMaxWidth,
@@ -298,6 +306,10 @@ final class QuoteModel: ObservableObject {
         }
         if let format = MenuBarFormat(rawValue: snapshot.menuBarFormat), format != menuBarFormat {
             menuBarFormat = format
+            changed += 1
+        }
+        if snapshot.menuBarShowsCurrency != menuBarShowsCurrency {
+            menuBarShowsCurrency = snapshot.menuBarShowsCurrency
             changed += 1
         }
         if let action = MenuBarClickAction(rawValue: snapshot.menuBarClickAction),
@@ -521,6 +533,7 @@ final class QuoteModel: ObservableObject {
         sourceStatus = SourceStatus(selected: provider, active: provider)
         enableFallback = defaults.object(forKey: "enableFallback") as? Bool ?? true
         menuBarFormat = MenuBarFormat(rawValue: defaults.string(forKey: "menuBarFormat") ?? "") ?? .codePrice
+        menuBarShowsCurrency = defaults.bool(forKey: "menuBarShowsCurrency")
         menuBarMaxWidth = defaults.object(forKey: "menuBarMaxWidth") as? Double ?? MenuBarLayout.defaultMaxWidth
         menuBarClickAction =
             MenuBarClickAction(rawValue: defaults.string(forKey: "menuBarClickAction") ?? "") ?? .openPanel
@@ -1046,7 +1059,8 @@ final class QuoteModel: ObservableObject {
             code: displayedSymbol,
             name: resolvedName,
             quote: quote,
-            template: menuBarTemplate
+            template: menuBarTemplate,
+            showsCurrency: menuBarShowsCurrency
         )
     }
 

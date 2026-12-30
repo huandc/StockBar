@@ -18,6 +18,7 @@ struct SettingsSnapshot: Codable, Equatable {
     var customSessionsEnabled: Bool = false
     var customSessions: [SessionRange] = []
     var menuBarFormat: String = MenuBarFormat.codePrice.rawValue
+    var menuBarShowsCurrency: Bool = false
     var menuBarClickAction: String = MenuBarClickAction.openPanel.rawValue
     var menuBarTemplate: String = ""
     var menuBarMaxWidth: Double = MenuBarLayout.defaultMaxWidth
@@ -45,6 +46,7 @@ struct SettingsSnapshot: Codable, Equatable {
         customSessionsEnabled: Bool = false,
         customSessions: [SessionRange] = [],
         menuBarFormat: String = MenuBarFormat.codePrice.rawValue,
+        menuBarShowsCurrency: Bool = false,
         menuBarClickAction: String = MenuBarClickAction.openPanel.rawValue,
         menuBarTemplate: String = "",
         menuBarMaxWidth: Double = MenuBarLayout.defaultMaxWidth,
@@ -68,6 +70,7 @@ struct SettingsSnapshot: Codable, Equatable {
         self.customSessionsEnabled = customSessionsEnabled
         self.customSessions = customSessions
         self.menuBarFormat = menuBarFormat
+        self.menuBarShowsCurrency = menuBarShowsCurrency
         self.menuBarClickAction = menuBarClickAction
         self.menuBarTemplate = menuBarTemplate
         self.menuBarMaxWidth = menuBarMaxWidth
@@ -107,6 +110,9 @@ struct SettingsSnapshot: Codable, Equatable {
             ?? defaults.customSessions
         menuBarFormat =
             try container.decodeIfPresent(String.self, forKey: .menuBarFormat) ?? defaults.menuBarFormat
+        menuBarShowsCurrency =
+            try container.decodeIfPresent(Bool.self, forKey: .menuBarShowsCurrency)
+            ?? defaults.menuBarShowsCurrency
         menuBarClickAction =
             try container.decodeIfPresent(String.self, forKey: .menuBarClickAction)
             ?? defaults.menuBarClickAction

@@ -72,7 +72,7 @@ struct EastMoneyProvider: QuoteProviding {
             symbol: d.f57 ?? symbol.uppercased(),
             price: price,
             previousClose: previousClose,
-            currency: "",
+            currency: SymbolMapper.currencyCode(forMarket: market),
             marketTime: d.f86.map { Date(timeIntervalSince1970: $0) },
             name: d.f58
         )
@@ -123,7 +123,7 @@ struct EastMoneyProvider: QuoteProviding {
             symbol: item.f12 ?? symbol.uppercased(),
             price: price,
             previousClose: previousClose,
-            currency: "",
+            currency: SymbolMapper.currencyCode(forMarket: market),
             marketTime: nil,  // ulist 接口不返回时间戳
             name: item.f14
         )

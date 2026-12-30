@@ -70,4 +70,13 @@ struct SymbolMapperTests {
         #expect(SymbolMapper.defaultScale(market: 1) == 2)
         #expect(SymbolMapper.defaultScale(market: 42) == 2)
     }
+
+    @Test("市场号推断货币代码")
+    func currencyByMarket() {
+        #expect(SymbolMapper.currencyCode(forMarket: 1) == "CNY")
+        #expect(SymbolMapper.currencyCode(forMarket: 0) == "CNY")
+        #expect(SymbolMapper.currencyCode(forMarket: 116) == "HKD")
+        #expect(SymbolMapper.currencyCode(forMarket: 105) == "USD")
+        #expect(SymbolMapper.currencyCode(forMarket: 42) == "")
+    }
 }

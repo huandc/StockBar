@@ -139,6 +139,8 @@
 "未能发送测试通知,请检查系统通知权限" = "Could not send the test notification. Check notification permission.";
 "StockBar 通知测试" = "StockBar notification test";
 "如果你看到这条通知,说明系统通知可以正常送达。" = "If you can see this notification, system notifications are working.";
+"价格前显示货币符号" = "Show currency symbol before prices";
+"如 ¥1341.99 / $201.23 / HK$398.60;仅影响含价格的格式" = "e.g. ¥1341.99 / $201.23 / HK$398.60; affects formats that show a price";
 
 /* Provider connectivity check */
 "测试连接" = "Test connection";
