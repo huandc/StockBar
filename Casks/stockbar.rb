@@ -1,6 +1,6 @@
 cask "stockbar" do
-  version "1.8.0"
-  sha256 "e21be1464aca4c43208f05a6a50ef7a12ab1bdb253951bf946c4632f62bf8342"
+  version "1.9.0"
+  sha256 "864d6783ad1e27e0a2a8c446f35cbf88448df88c8e2ce17085652cdf5c382b0e"
 
   url "https://github.com/huandc/StockBar/releases/download/v#{version}/StockBar-#{version}-macOS.zip"
   name "StockBar"
